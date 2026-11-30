@@ -2,7 +2,7 @@ name: Android
 
 on:
   push:
-    branches: [main, smartphone, livetv, media3]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -45,7 +45,7 @@ jobs:
           fi
 
       - name: Build release APKs
-        # Pushes only run on the branches listed above; pull requests get no secrets
+        # Pushes only run on main; pull requests get no secrets
         if: github.event_name != 'pull_request'
         id: release
         env:

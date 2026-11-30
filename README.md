@@ -74,8 +74,8 @@ Requirements: JDK 17 and the Android SDK (API 37). Then:
 ./gradlew assembleDebug          # app/build/outputs/apk/debug/
 ```
 
-GitHub Actions runs tests, lint and a debug build. Pushes and manual runs on `main`, `smartphone`
-or `livetv` build a signed APK (64-bit ARM) as the `live-tv-apk` artifact when the signing secrets
+GitHub Actions runs tests, lint and a debug build. Pushes and manual runs on `main` build a
+signed APK (64-bit ARM) as the `live-tv-apk` artifact when the signing secrets
 are configured; without them the debug APK is published as `live-tv-debug-apk`.
 
 UI names describe their role: `AppColors`, `AppIcons`, and `*Screen` destinations. Sizes are in dp and sp. The theme defines one font family; the app root paints the main background.
@@ -97,9 +97,6 @@ The video engine is [AndroidX Media3](https://github.com/androidx/media) (Apache
 FFmpeg audio decoder built by the Jellyfin project
 ([jellyfin-androidx-media](https://github.com/jellyfin/jellyfin-androidx-media),
 `org.jellyfin.media3:media3-ffmpeg-decoder`, GPL-3.0).
-
-This `media3` branch installs as its own app (`io.github.pdjm.livetv.media3`, "Live TV (Media3)"),
-beside the mpv one of the `livetv` branch.
 
 ## Signing
 

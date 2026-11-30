@@ -9,8 +9,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        // Its own app beside the mpv one (livetv branch), to compare both on the same phone
-        applicationId = "io.github.pdjm.livetv.media3"
+        applicationId = "io.github.pdjm.livetv"
         minSdk = 26
         targetSdk = 36
         // Each CI build installs as an update of the last: the GitHub Actions run number
