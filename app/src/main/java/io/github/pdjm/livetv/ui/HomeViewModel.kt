@@ -65,13 +65,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /**
-     * Channels whose name contains the query (search page): at most [SEARCH_LIMIT], read with one
-     * more row so that exactly 300 results and more than 300 can be told apart ([SearchPage.more]).
+     * Channels whose name contains the query (search page), 250 ms after the last key, older
+     * searches dropped: at most [SEARCH_LIMIT], read with one more row so that exactly 300 results
+     * and more than 300 can be told apart ([SearchPage.more]).
      */
-    val searchResults: StateFlow<SearchPage> = search(_query)
-
-    /** 250 ms after the last key, older searches dropped, at most 300. Shared by the channels page and the player panel. */
-    private fun search(query: Flow<String>): StateFlow<SearchPage> = query.debounce(250)
+    val searchResults: StateFlow<SearchPage> = _query.debounce(250)
         .flatMapLatest { text ->
             val search = Names.searchKey(text)
             if (search.isEmpty()) flowOf(emptyList()) else db.channels().search(search, SEARCH_LIMIT + 1)
