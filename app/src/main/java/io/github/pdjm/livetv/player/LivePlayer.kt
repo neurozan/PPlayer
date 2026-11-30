@@ -16,6 +16,7 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.text.CueGroup
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
@@ -313,7 +314,9 @@ class LivePlayer(context: Context) {
                 player.prepare()
                 return
             }
-            StreamDiagnostics.warn(ID, "playback failed: ${error.errorCodeName}")
+            // The provider's answer tells most: 403 (account refused or at its limit), 404 (no such channel)
+            val status = (error.cause as? HttpDataSource.InvalidResponseCodeException)?.responseCode
+            StreamDiagnostics.warn(ID, "playback failed: ${error.errorCodeName}" + (status?.let { " (HTTP $it)" } ?: ""))
             _errors.tryEmit(generation to PlaybackErrors.fromCode(error.errorCode))
         }
 

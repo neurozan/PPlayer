@@ -81,7 +81,9 @@ are configured; without them the debug APK is published as `live-tv-debug-apk`.
 UI names describe their role: `AppColors`, `AppIcons`, and `*Screen` destinations. Sizes are in dp and sp. The theme defines one font family; the app root paints the main background.
 Keep resource names and both translations in sync.
 
-Diagnostics: `adb logcat -s LiveTvDiag` (format, decoders and failures; no address).
+Diagnostics: `adb logcat -s LiveTvDiag` (format, decoders, failures with the HTTP status; no
+address). Media3's own log can include a stream address with the username and password (an HLS
+playlist, for one): release builds turn it off; debug builds keep it.
 
 ## Licence
 

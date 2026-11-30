@@ -2,6 +2,9 @@ package io.github.pdjm.livetv
 
 import android.app.Application
 import android.content.Context
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Log as Media3Log
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -24,8 +27,12 @@ class LiveTvApp : Application(), SingletonImageLoader.Factory {
     lateinit var container: AppContainer
         private set
 
+    @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
+        // Media3 writes some failures with the stream address (an HLS playlist, for one), which
+        // holds the username and password: nothing from it in release builds (LiveTvDiag stays)
+        if (!BuildConfig.DEBUG) Media3Log.setLogLevel(Media3Log.LOG_LEVEL_OFF)
         container = AppContainer(this)
     }
 
