@@ -127,6 +127,7 @@ class LivePlayer(context: Context) {
         StreamDiagnostics.log(ID, "play ${formatOf(url)}")
         generation++
         _state.value = freshState(active = true)
+        videoDecoder = null
         val player = player(hardwareDecoding)
         // Chosen again for each channel: the menu's choice applies to this stream only
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
@@ -253,11 +254,8 @@ class LivePlayer(context: Context) {
 
     private fun build(hardwareDecoding: Boolean): ExoPlayer {
         val renderers = DefaultRenderersFactory(appContext)
-            // FFmpeg for what the device cannot decode; first when hardware decoding is off
-            .setExtensionRendererMode(
-                if (hardwareDecoding) DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON
-                else DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER,
-            )
+            // FFmpeg (sound only) for what the device cannot decode
+            .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
             .setEnableDecoderFallback(true)
             .apply { if (!hardwareDecoding) setMediaCodecSelector(SOFTWARE_ONLY) }
         val http = DefaultHttpDataSource.Factory()
@@ -284,8 +282,6 @@ class LivePlayer(context: Context) {
             // Media3 asks for the sound and watches the headphones; losing either pauses (Events)
             .setAudioAttributes(audio, true)
             .setHandleAudioBecomingNoisy(true)
-            // Nothing plays out of sight: the screen stays on while watching (KeepScreenOn)
-            .setWakeMode(C.WAKE_MODE_NONE)
             .build()
             .also { player ->
                 player.volume = if (_state.value.muted) 0f else 1f
@@ -428,6 +424,7 @@ class LivePlayer(context: Context) {
             "audio/mp4a-latm" -> "aac"
             "audio/mpeg-L2" -> "mp2"
             "audio/mpeg" -> "mp3"
+            "audio/vnd.dts" -> "dts"
             else -> mime.substringAfter('/')
         }
     }

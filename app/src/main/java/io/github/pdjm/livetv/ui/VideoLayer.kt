@@ -87,7 +87,14 @@ internal fun VideoLayer(player: LivePlayer, slot: VideoSlot, fill: Boolean) {
             onRelease = { view -> player.detach(view.holder) },
         )
         AndroidView(
-            factory = { context -> SubtitleView(context).also(player::attachSubtitles) },
+            factory = { context ->
+                SubtitleView(context).also {
+                    // The size and colours chosen in Android's caption settings
+                    it.setUserDefaultStyle()
+                    it.setUserDefaultTextSize()
+                    player.attachSubtitles(it)
+                }
+            },
             modifier = Modifier.fillMaxSize(),
             onRelease = player::detachSubtitles,
         )

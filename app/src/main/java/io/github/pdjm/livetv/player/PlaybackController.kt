@@ -163,11 +163,9 @@ class PlaybackController(
     /** Opens [channel]; the address is built from the current account. */
     private fun start(channel: ChannelEntity) {
         cancelJobs()
-        // A late error of the previous stream must not count as this channel's
-        player.stop()
         _ui.value = UiState(channel = channel)
         // No account: nothing to open (only between an erase and the setup)
-        val url = channels.streamUrl(channel) ?: return
+        val url = channels.streamUrl(channel) ?: return player.stop()
         player.play(url, preferredLanguages(), hardwareDecoding = settings.values.value.hardwareDecoding)
         startWatchdog()
     }
