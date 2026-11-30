@@ -243,6 +243,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun changeAccount() {
+        // No failure of an earlier attempt on the new form
+        _setup.value = SetupState()
         _screen.value = Screen.Setup(SetupMode.EDIT)
     }
 
