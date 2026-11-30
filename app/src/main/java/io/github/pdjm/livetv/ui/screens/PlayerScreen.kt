@@ -69,7 +69,7 @@ fun PlayerScreen(app: AppViewModel, playback: PlaybackController, home: HomeView
     LaunchedEffect(state.tracks) {
         if (overlay == PlayerOverlay.TRACKS && !hasTrackChoice(state.tracks)) showControls()
     }
-    // Information panel: read again every second while open (bitrates move)
+    // Information panel: read again every second while open (the stream may still be opening)
     var info by remember { mutableStateOf<LivePlayer.StreamInfo?>(null) }
     LaunchedEffect(overlay == PlayerOverlay.INFO, channel.id) {
         if (overlay != PlayerOverlay.INFO) return@LaunchedEffect
@@ -103,10 +103,10 @@ fun PlayerScreen(app: AppViewModel, playback: PlaybackController, home: HomeView
             CircularProgressIndicator(Modifier.align(Alignment.Center).size(48.dp))
         }
 
-        val controlsVisible = overlay in setOf(PlayerOverlay.CONTROLS, PlayerOverlay.TRACKS, PlayerOverlay.MORE, PlayerOverlay.INFO) &&
-            session.error == null
+        val controlsVisible = overlay != PlayerOverlay.HIDDEN && session.error == null
+        // nowNext is only read with the controls shown and no error
         AnimatedVisibility(
-            visible = overlay == PlayerOverlay.CONTROLS && session.error == null && (nowNext?.now != null || nowNext?.next != null),
+            visible = nowNext?.now != null || nowNext?.next != null,
             enter = fadeIn(),
             exit = fadeOut(),
             modifier = Modifier.align(Alignment.BottomStart).padding(start = 20.dp, bottom = 96.dp),

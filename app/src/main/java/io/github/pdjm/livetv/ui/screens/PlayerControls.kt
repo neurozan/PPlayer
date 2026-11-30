@@ -15,7 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -265,14 +266,14 @@ private fun TracksPopup(tracks: List<Track>, onPick: (Track?, Track.Type) -> Uni
             modifier = Modifier.weight(1f).then(if (twoColumns) Modifier.edgeLine(Edge.END, 1.dp, AppColors.BorderDefault) else Modifier),
         ) {
             if (audio.isEmpty()) item { TrackItem(stringResource(R.string.tracks_none), selected = false, onClick = {}) }
-            itemsIndexed(audio, key = { _, t -> "a${t.id}" }) { _, track ->
+            items(audio, key = { "a${it.id}" }) { track ->
                 TrackItem(trackLabel(track), track.selected, { onPick(track, Track.Type.AUDIO) })
             }
         }
         if (twoColumns) {
             TrackColumn(header = stringResource(R.string.tracks_subtitles_count, subtitles.size), modifier = Modifier.weight(1f)) {
                 item { TrackItem(stringResource(R.string.tracks_off), subtitles.none { it.selected }, { onPick(null, Track.Type.SUBTITLE) }) }
-                itemsIndexed(subtitles, key = { _, t -> "s${t.id}" }) { _, track ->
+                items(subtitles, key = { "s${it.id}" }) { track ->
                     TrackItem(trackLabel(track), track.selected, { onPick(track, Track.Type.SUBTITLE) })
                 }
             }
@@ -281,7 +282,7 @@ private fun TracksPopup(tracks: List<Track>, onPick: (Track?, Track.Type) -> Uni
 }
 
 @Composable
-private fun TrackColumn(header: String, modifier: Modifier, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+private fun TrackColumn(header: String, modifier: Modifier, content: LazyListScope.() -> Unit) {
     Column(modifier.fillMaxHeight()) {
         Text(
             header.uppercase(),
@@ -326,7 +327,7 @@ private fun TrackItem(label: String, selected: Boolean, onClick: () -> Unit, mod
 @Composable
 private fun trackLabel(track: Track): String {
     val language = track.lang?.let { code ->
-        java.util.Locale.forLanguageTag(code).displayLanguage.takeIf { it.isNotBlank() && it != code } ?: code
+        Locale.forLanguageTag(code).displayLanguage.takeIf { it.isNotBlank() && it != code } ?: code
     }
     val parts = listOfNotNull(
         language ?: stringResource(R.string.tracks_unknown_language),
