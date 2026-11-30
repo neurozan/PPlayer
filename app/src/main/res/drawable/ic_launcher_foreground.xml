@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mark of the app (screen, play sign, live dot) inside the 66dp safe zone of the 108dp adaptive icon -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="27" android:translateY="28" android:scaleX="0.54" android:scaleY="0.54">
+        <path android:fillColor="@color/icon_foreground" android:fillType="evenOdd" android:pathData="M16,18h68a8,8 0,0 1,8 8v42a8,8 0,0 1,-8 8H16a8,8 0,0 1,-8 -8V26a8,8 0,0 1,8 -8ZM19,28a3,3 0,0 0,-3 3v32a3,3 0,0 0,3 3h62a3,3 0,0 0,3 -3V31a3,3 0,0 0,-3 -3Z" />
+        <path android:fillColor="@color/icon_foreground" android:pathData="M36,84h28a3,3 0,0 1,0 6H36a3,3 0,0 1,0 -6Z" />
+        <path android:fillColor="@color/icon_foreground" android:pathData="M42,36L64,47L42,58Z" />
+        <path android:fillColor="@color/accent" android:pathData="M98,18a10,10 0,1 1,-20 0a10,10 0,1 1,20 0Z" />
+    </group>
+</vector>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Faint TV symbol shown where a channel has no usable logo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path
+        android:fillColor="@color/icon_foreground"
+        android:fillAlpha="0.3"
+        android:fillType="evenOdd"
+        android:pathData="M10,11h20a2,2 0,0 1,2 2v12a2,2 0,0 1,-2 2H10a2,2 0,0 1,-2 -2V13a2,2 0,0 1,2 -2zM11,14v10h18V14z" />
+    <path
+        android:fillColor="@color/icon_foreground"
+        android:fillAlpha="0.3"
+        android:pathData="M15,29h10a1,1 0,0 1,0 2H15a1,1 0,0 1,0 -2z" />
+</vector>
