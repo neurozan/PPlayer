@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,13 +49,13 @@ import io.github.pdjm.livetv.ui.components.ProgrammeBar
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
-/** Shared numbered rows for browsing, search and the panel over the picture. */
+/** Channel rows for a category and for the search results. */
 @Composable
 fun ChannelList(
     channels: List<ChannelEntity>,
     home: HomeViewModel,
     guideEnabled: Boolean,
-    onPlay: (Int) -> Unit,
+    onPlay: (ChannelEntity) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     restoreChannelId: Long? = null,
@@ -79,10 +79,10 @@ fun ChannelList(
     } else emptyMap()
     val restoreIndex = remember(restoreChannelId, channels) { channels.indexOfFirst { it.id == restoreChannelId } }
     LazyColumn(state = state, modifier = modifier.fillMaxSize(), contentPadding = contentPadding) {
-        itemsIndexed(channels, key = { _, channel -> channel.id }) { index, channel ->
+        items(channels, key = { it.id }) { channel ->
             ChannelRow(channel, channel.id in favorites, channel.id == restoreChannelId,
                 guideEnabled && channel.guideId != null, channel.guideId?.let { nowNext[it] },
-                { onPlay(index) }, { home.toggleFavorite(channel.id) })
+                { onPlay(channel) }, { home.toggleFavorite(channel.id) })
         }
     }
     // Restore on arrival (also when data arrives later), not when favourites move an index.
@@ -172,7 +172,7 @@ fun SearchResults(app: AppViewModel, home: HomeViewModel, restoreChannelId: Long
                     channels = results, home = home, guideEnabled = guideActive,
                     onPlay = {
                         keyboard?.hide()
-                        app.play(results[it])
+                        app.play(it)
                     },
                     restoreChannelId = restoreChannelId,
                     contentPadding = PaddingValues(bottom = 16.dp),

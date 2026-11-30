@@ -2,6 +2,7 @@ package io.github.pdjm.livetv.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,7 +44,6 @@ import io.github.pdjm.livetv.player.Track
 import io.github.pdjm.livetv.ui.NowNext
 import io.github.pdjm.livetv.ui.components.AppIcons
 import io.github.pdjm.livetv.ui.components.Edge
-import io.github.pdjm.livetv.ui.components.Pressable
 import io.github.pdjm.livetv.ui.components.ProgrammeBar
 import io.github.pdjm.livetv.ui.components.edgeLine
 import io.github.pdjm.livetv.ui.components.formatTime
@@ -301,26 +301,25 @@ private fun TrackColumn(header: String, modifier: Modifier, content: LazyListSco
 
 @Composable
 private fun TrackItem(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Pressable(onClick = onClick, shape = RoundedCornerShape(0.dp), modifier = modifier.fillMaxWidth()) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Box(Modifier.size(16.dp)) {
-                if (selected) Icon(AppIcons.Check, null, tint = AppColors.TextPrimary, modifier = Modifier.size(16.dp))
-            }
-            Text(
-                label,
-                color = if (selected) AppColors.TextPrimary else AppColors.TextSecondary,
-                fontSize = 14.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(Modifier.size(16.dp)) {
+            if (selected) Icon(AppIcons.Check, null, tint = AppColors.TextPrimary, modifier = Modifier.size(16.dp))
         }
+        Text(
+            label,
+            color = if (selected) AppColors.TextPrimary else AppColors.TextSecondary,
+            fontSize = 14.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

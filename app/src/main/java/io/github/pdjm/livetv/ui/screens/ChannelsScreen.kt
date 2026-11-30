@@ -101,7 +101,7 @@ internal fun ColumnScope.ChannelsContent(
                 channels = channels,
                 home = home,
                 guideEnabled = guideActive,
-                onPlay = { index -> app.play(channels[index]) },
+                onPlay = app::play,
                 restoreChannelId = playingId,
                 contentPadding = PaddingValues(bottom = 16.dp),
             )
@@ -110,7 +110,7 @@ internal fun ColumnScope.ChannelsContent(
 }
 
 /**
- * Favourites in order: moved with the up and down buttons (no dragging needed), saved at once;
+ * Favourites in order: moved with the up and down buttons (no dragging needed), kept with Save;
  * Back or Cancel drops the changes. Favourites added meanwhile join at the end.
  */
 @Composable
@@ -169,10 +169,9 @@ internal fun CategoryPane(
 /** Width from which the categories get their own column. */
 internal const val WIDE_DP = 840
 
-/** Category label, including the search results used as a playback list. */
+/** Category label. */
 @Composable
-fun categoryName(key: CategoryKey?, categories: List<CategoryItem>): String = when (key) {
-    null -> stringResource(R.string.action_search)
+fun categoryName(key: CategoryKey, categories: List<CategoryItem>): String = when (key) {
     CategoryKey.Favorites -> stringResource(R.string.category_favorites)
     is CategoryKey.Provider -> categories.firstOrNull { it.id == key.id }?.label() ?: stringResource(R.string.channels_title)
 }
