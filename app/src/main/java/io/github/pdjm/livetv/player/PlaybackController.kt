@@ -212,8 +212,8 @@ class PlaybackController(
     /**
      * Watches the open stream: a picture that does not move for [PlaybackErrors.OPEN_TIMEOUT_MS]
      * while opening, or [PlaybackErrors.STUCK_TIMEOUT_MS] once it played, is a network failure.
-     * A stream the provider ends reopens at once (many close live streams now and then), at most
-     * once a minute. The first real movement (a second position, not just a first picture) makes
+     * A stream the provider ends (all it sent played) reopens at once (many close live streams
+     * now and then), at most once a minute. The first real movement (a second position, not just a first picture) makes
      * it the last channel watched and resets the retries: a stream that freezes on its first
      * picture uses them up.
      */
@@ -222,22 +222,13 @@ class PlaybackController(
             var lastPosition: Double? = null
             var playing = false
             var movedAt = SystemClock.elapsedRealtime()
-            var endedSince = 0L
             while (true) {
                 delay(1000)
                 val s = player.state.value
                 val now = SystemClock.elapsedRealtime()
-                if (!s.active) return@launch
-                // Paused: the stream is closed on purpose; the clock starts again
-                if (s.paused) {
-                    lastPosition = null
-                    playing = false
-                    movedAt = now
-                    endedSince = 0L
-                    continue
-                }
-                endedSince = if (s.endReached) (endedSince.takeIf { it != 0L } ?: now) else 0L
-                if (endedSince != 0L && now - endedSince > PlaybackErrors.LIVE_END_CONFIRM_MS) {
+                // Stopped or paused (stream closed on purpose): going live starts a new watchdog
+                if (!s.active || s.paused) return@launch
+                if (s.endReached) {
                     val channel = _ui.value.channel
                     if (channel != null && now - reopenedAt > PlaybackErrors.REOPEN_INTERVAL_MS) {
                         reopenedAt = now
@@ -247,7 +238,7 @@ class PlaybackController(
                     }
                     return@launch
                 }
-                val position = if (s.loaded && !s.buffering && !s.endReached) player.position() else null
+                val position = if (s.loaded && !s.buffering) player.position() else null
                 if (position != null && position != lastPosition) {
                     if (lastPosition != null && !playing) {
                         playing = true

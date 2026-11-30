@@ -26,9 +26,6 @@ object PlaybackErrors {
     /** Once playing, no progress this long (buffering or a frozen picture): the stream is lost. */
     const val STUCK_TIMEOUT_MS = 20_000L
 
-    /** End of stream that lasts this long is the provider closing the channel, not an HLS reload. */
-    const val LIVE_END_CONFIRM_MS = 3_000L
-
     /** The provider closing the channel reopens it at once, at most once in this time; then it is a failure. */
     const val REOPEN_INTERVAL_MS = 60_000L
 
