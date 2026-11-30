@@ -11,7 +11,6 @@ import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
-import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /**
@@ -46,20 +45,13 @@ object Http {
     /**
      * OkHttp defaults otherwise: redirects are followed (plain http providers keep working, and
      * http to https too), a failed connection is retried, no overall call timeout (downloads are
-     * large and are stopped through [Calls]). One exception: a request that started on https is
-     * never continued over http, since Xtream addresses carry the credentials.
+     * large and are stopped through [Calls]).
      */
     fun client(): OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .addInterceptor { chain ->
             chain.proceed(chain.request().newBuilder().header("User-Agent", USER_AGENT).build())
-        }
-        .addNetworkInterceptor { chain ->
-            if (chain.call().request().url.isHttps && !chain.request().url.isHttps) {
-                throw IOException("Redirect from https to http refused")
-            }
-            chain.proceed(chain.request())
         }
         .build()
 
