@@ -30,9 +30,7 @@ class XmltvParser(private val newParser: () -> XmlPullParser) {
 
     /**
      * Reads the file; throws [LoadError.BadResponse] when it is not an XMLTV guide (root other
-     * than `<tv>`, or an empty answer), e.g. an error page served with status 200. The parser is
-     * strict, as in other players: a file cut short or with broken XML throws too, and the
-     * previous guide stays.
+     * than `<tv>`, or an empty answer), e.g. an error page served with status 200.
      */
     fun parse(reader: Reader, handler: Handler) {
         val parser = newParser()

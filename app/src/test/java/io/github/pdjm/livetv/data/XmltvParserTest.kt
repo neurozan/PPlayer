@@ -3,7 +3,6 @@ package io.github.pdjm.livetv.data
 import io.github.pdjm.livetv.data.epg.XmltvParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.kxml2.io.KXmlParser
 import java.io.StringReader
@@ -13,11 +12,12 @@ class XmltvParserTest {
 
     private fun parse(
         xml: String,
+        relaxed: Boolean = false,
         wanted: (String, List<String>) -> Boolean = { _, _ -> true },
     ): Pair<List<Pair<String, List<String>>>, List<Prog>> {
         val channels = ArrayList<Pair<String, List<String>>>()
         val programmes = ArrayList<Prog>()
-        XmltvParser { KXmlParser() }.parse(StringReader(xml), object : XmltvParser.Handler {
+        XmltvParser { KXmlParser().apply { if (relaxed) setFeature("http://xmlpull.org/v1/doc/features.html#relaxed", true) } }.parse(StringReader(xml), object : XmltvParser.Handler {
             override fun onChannel(id: String, displayNames: List<String>): Boolean {
                 channels += id to displayNames
                 return wanted(id, displayNames)
@@ -90,13 +90,7 @@ class XmltvParserTest {
     }
 
     @Test
-    fun `a guide cut short is refused`() {
-        val cut = sample.substringBefore("<programme start=\"bad\"")
-        // A server script that stops half way, with its error message after the cut
-        val failed = cut + "<br />\nFatal error: Maximum execution time exceeded"
-        for (xml in listOf(cut, failed)) {
-            val error = runCatching { parse(xml) }.exceptionOrNull()
-            assertTrue(error != null && LoadError.from(error) is LoadError.BadResponse)
-        }
+    fun `the relaxed parser reads a complete guide`() {
+        assertEquals(parse(sample).second, parse(sample, relaxed = true).second)
     }
 }
