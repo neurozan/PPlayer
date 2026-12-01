@@ -2,6 +2,7 @@ package io.github.pdjm.livetv.data.epg
 
 import io.github.pdjm.livetv.data.LoadError
 import org.xmlpull.v1.XmlPullParser
+import java.io.FilterReader
 import java.io.Reader
 import java.time.LocalDateTime
 import java.time.ZoneOffset
@@ -35,11 +36,12 @@ class XmltvParser(private val newParser: () -> XmlPullParser) {
      */
     fun parse(reader: Reader, handler: Handler) {
         val parser = newParser()
-        parser.setInput(reader)
+        // The relaxed parser closes what a cut file left open, </tv> included: the text is checked
+        val input = LastText(reader)
+        parser.setInput(input)
         val accepted = HashSet<String>()
         val refused = HashSet<String>()
         var rootSeen = false
-        var ended = false
         var event = parser.eventType
         while (event != XmlPullParser.END_DOCUMENT) {
             if (event == XmlPullParser.START_TAG) {
@@ -51,13 +53,30 @@ class XmltvParser(private val newParser: () -> XmlPullParser) {
                     "channel" -> readChannel(parser, handler, accepted, refused)
                     "programme" -> readProgramme(parser, handler, accepted, refused)
                 }
-            } else if (event == XmlPullParser.END_TAG && parser.depth == 1) {
-                ended = true
             }
             event = parser.next()
         }
         if (!rootSeen) throw LoadError.BadResponse("not a guide")
-        if (!ended) throw LoadError.BadResponse("guide cut short")
+        if (!input.last.endsWith("</tv>", ignoreCase = true)) throw LoadError.BadResponse("guide cut short")
+    }
+
+    /** Keeps the last characters read, trailing blanks left out. */
+    private class LastText(reader: Reader) : FilterReader(reader) {
+        var last = ""
+            private set
+
+        override fun read(): Int = super.read().also {
+            if (it >= 0 && !it.toChar().isWhitespace()) last = (last + it.toChar()).takeLast(16)
+        }
+
+        override fun read(buffer: CharArray, offset: Int, length: Int): Int {
+            val count = super.read(buffer, offset, length)
+            if (count > 0) {
+                val chunk = String(buffer, offset, count).trimEnd()
+                if (chunk.isNotEmpty()) last = (last + chunk).takeLast(16)
+            }
+            return count
+        }
     }
 
     private fun readChannel(parser: XmlPullParser, handler: Handler, accepted: MutableSet<String>, refused: MutableSet<String>) {

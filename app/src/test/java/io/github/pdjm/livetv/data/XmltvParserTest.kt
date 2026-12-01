@@ -93,9 +93,13 @@ class XmltvParserTest {
     @Test
     fun `a guide cut short is refused`() {
         val cut = sample.substringBefore("<programme start=\"bad\"")
-        for (relaxed in listOf(false, true)) {
-            val error = runCatching { parse(cut, relaxed) }.exceptionOrNull()
-            assertTrue(LoadError.from(error!!) is LoadError.BadResponse)
+        // A server script that stops half way, with its error message after the cut
+        val failed = cut + "<br />\nFatal error: Maximum execution time exceeded"
+        for (xml in listOf(cut, failed)) {
+            for (relaxed in listOf(false, true)) {
+                val error = runCatching { parse(xml, relaxed) }.exceptionOrNull()
+                assertTrue(error != null && LoadError.from(error) is LoadError.BadResponse)
+            }
         }
     }
 
