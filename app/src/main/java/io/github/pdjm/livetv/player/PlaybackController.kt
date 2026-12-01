@@ -210,18 +210,18 @@ class PlaybackController(
     }
 
     /**
-     * Watches the open stream: a picture that does not move for [PlaybackErrors.OPEN_TIMEOUT_MS]
-     * while opening, or [PlaybackErrors.STUCK_TIMEOUT_MS] once it played, is a network failure.
-     * A stream the provider ends (all it sent played) reopens at once (many close live streams
-     * now and then), at most once a minute. The first real movement (a second position, not just a first picture) makes
-     * it the last channel watched and resets the retries: a stream that freezes on its first
-     * picture uses them up.
+     * Watches the open stream: playback that does not advance within
+     * [PlaybackErrors.OPEN_TIMEOUT_MS] of opening, or for [PlaybackErrors.STUCK_TIMEOUT_MS] once it
+     * played, is a network failure. A stream the provider ends (all it sent played) reopens at
+     * once (many close live streams now and then), at most once a minute. The first real progress
+     * (the position moving forward, not just a first picture) makes it the last channel watched
+     * and resets the retries: a stream that freezes on its first picture uses them up.
      */
     private fun startWatchdog() {
         watchdog = scope.launch {
             var lastPosition: Double? = null
             var playing = false
-            var movedAt = SystemClock.elapsedRealtime()
+            var progressAt = SystemClock.elapsedRealtime()
             while (true) {
                 delay(1000)
                 val s = player.state.value
@@ -229,8 +229,8 @@ class PlaybackController(
                 // Stopped or paused (stream closed on purpose): going live starts a new watchdog
                 if (!s.active || s.paused) return@launch
                 if (s.endReached) {
-                    val channel = _ui.value.channel
-                    if (channel != null && now - reopenedAt > PlaybackErrors.REOPEN_INTERVAL_MS) {
+                    val channel = _ui.value.channel ?: return@launch
+                    if (reopenedAt == 0L || now - reopenedAt >= PlaybackErrors.REOPEN_INTERVAL_MS) {
                         reopenedAt = now
                         start(channel)
                     } else {
@@ -239,16 +239,19 @@ class PlaybackController(
                     return@launch
                 }
                 val position = if (s.loaded && !s.buffering) player.position() else null
-                if (position != null && position != lastPosition) {
-                    if (lastPosition != null && !playing) {
-                        playing = true
-                        onPlaying()
-                    }
+                if (position != null) {
+                    val previous = lastPosition
                     lastPosition = position
-                    movedAt = now
+                    if (previous != null && position > previous) {
+                        progressAt = now
+                        if (!playing) {
+                            playing = true
+                            onPlaying()
+                        }
+                    }
                 }
-                val limit = if (lastPosition == null) PlaybackErrors.OPEN_TIMEOUT_MS else PlaybackErrors.STUCK_TIMEOUT_MS
-                if (now - movedAt > limit) {
+                val limit = if (playing) PlaybackErrors.STUCK_TIMEOUT_MS else PlaybackErrors.OPEN_TIMEOUT_MS
+                if (now - progressAt >= limit) {
                     onError(PlaybackError.NETWORK)
                     return@launch
                 }
@@ -256,7 +259,7 @@ class PlaybackController(
         }
     }
 
-    /** The picture moves: the channel is the one to open at the next start. */
+    /** Playback advances: the channel is the one to open at the next start. */
     private fun onPlaying() {
         attempt = 0
         _ui.value.channel?.let { settings.lastChannelId = it.id }

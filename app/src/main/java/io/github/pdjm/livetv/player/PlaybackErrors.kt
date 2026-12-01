@@ -8,7 +8,7 @@ import androidx.media3.common.PlaybackException
  * free its slot.
  */
 enum class PlaybackError {
-    /** Generic open failure, lost connection, stream ended, or stalled or frozen playback. */
+    /** Generic open failure, lost connection, stream ended, or playback that stopped advancing. */
     NETWORK,
     /** No decoder for this video */
     UNSUPPORTED_FORMAT,
@@ -16,14 +16,18 @@ enum class PlaybackError {
 }
 
 object PlaybackErrors {
-    /** Wait before each automatic retry, and how many follow one another without a moving picture. */
+    /** Wait before each automatic retry, and how many follow one another without playback advancing. */
     const val RETRY_DELAY_MS = 15_000L
     const val MAX_RETRIES = 4
 
-    /** Opening without a moving picture this long: the stream will not come (the connection gives up after 30 s). */
+    /** Opening without playback advancing this long: the stream will not come (the connection gives up after 30 s). */
     const val OPEN_TIMEOUT_MS = 40_000L
 
-    /** Once playing, no progress this long (buffering or a frozen picture): the stream is lost. */
+    /**
+     * Once playing, no progress this long (buffering, or playback stopped): the stream is lost.
+     * The playback position is watched, not the video frames: a still picture over moving sound
+     * goes unnoticed.
+     */
     const val STUCK_TIMEOUT_MS = 20_000L
 
     /** The provider closing the channel reopens it at once, at most once in this time; then it is a failure. */

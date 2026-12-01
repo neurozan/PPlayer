@@ -30,7 +30,8 @@ class XmltvParser(private val newParser: () -> XmlPullParser) {
 
     /**
      * Reads the file; throws [LoadError.BadResponse] when it is not an XMLTV guide (root other
-     * than `<tv>`, or an empty answer), e.g. an error page served with status 200.
+     * than `<tv>`, or an empty answer), e.g. an error page served with status 200, or when it ends
+     * before `</tv>`: a download cut short must not replace a whole guide.
      */
     fun parse(reader: Reader, handler: Handler) {
         val parser = newParser()
@@ -38,6 +39,7 @@ class XmltvParser(private val newParser: () -> XmlPullParser) {
         val accepted = HashSet<String>()
         val refused = HashSet<String>()
         var rootSeen = false
+        var ended = false
         var event = parser.eventType
         while (event != XmlPullParser.END_DOCUMENT) {
             if (event == XmlPullParser.START_TAG) {
@@ -49,10 +51,13 @@ class XmltvParser(private val newParser: () -> XmlPullParser) {
                     "channel" -> readChannel(parser, handler, accepted, refused)
                     "programme" -> readProgramme(parser, handler, accepted, refused)
                 }
+            } else if (event == XmlPullParser.END_TAG && parser.depth == 1) {
+                ended = true
             }
             event = parser.next()
         }
         if (!rootSeen) throw LoadError.BadResponse("not a guide")
+        if (!ended) throw LoadError.BadResponse("guide cut short")
     }
 
     private fun readChannel(parser: XmlPullParser, handler: Handler, accepted: MutableSet<String>, refused: MutableSet<String>) {

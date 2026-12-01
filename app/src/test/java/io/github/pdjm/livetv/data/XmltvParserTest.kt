@@ -3,6 +3,7 @@ package io.github.pdjm.livetv.data
 import io.github.pdjm.livetv.data.epg.XmltvParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.kxml2.io.KXmlParser
 import java.io.StringReader
@@ -87,6 +88,15 @@ class XmltvParserTest {
     @Test(expected = LoadError.BadResponse::class)
     fun `an error page is not a guide`() {
         parse("<html><body>Service unavailable</body></html>")
+    }
+
+    @Test
+    fun `a guide cut short is refused`() {
+        val cut = sample.substringBefore("<programme start=\"bad\"")
+        for (relaxed in listOf(false, true)) {
+            val error = runCatching { parse(cut, relaxed) }.exceptionOrNull()
+            assertTrue(LoadError.from(error!!) is LoadError.BadResponse)
+        }
     }
 
     @Test

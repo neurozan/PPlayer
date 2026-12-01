@@ -25,9 +25,10 @@ subscriptions.
   to another only resizes the picture, without reconnecting or waiting for it.
   Pause closes the stream and "Go live" opens it again at the live point; a call, another app
   taking the sound or unplugged headphones pause too. A stream the provider ends is reopened at
-  once (at most once a minute). A picture that does not move for 20 s (40 s while opening) counts
-  as a failure; a failed stream is tried again every 15 s, up to 4 times in a row (the count
-  starts again once the picture moves).
+  once (at most once a minute). Playback that stops advancing for 20 s (or does not start
+  within 40 s) counts as a failure; a failed stream is tried again every 15 s, up to 4 times in a
+  row (the count starts again once playback advances). The playback position is watched, not
+  the video frames: a still picture over moving sound is not detected.
   Leaving the app closes the stream; back on screen it opens again. The stream format (MPEG-TS
   by default, or HLS) is the one chosen in the settings. "Previous channel" switches between the
   last two channels chosen. The settings and the setup close the stream; back from the settings,

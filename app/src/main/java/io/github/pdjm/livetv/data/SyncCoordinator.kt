@@ -56,6 +56,8 @@ class SyncCoordinator(
      */
     fun guideSourceChanged() {
         settings.lastGuideSyncAt = 0L
+        // A failure of the previous source does not delay the new one
+        settings.lastGuideFailureAt = 0L
         exclusive { syncGuide(force = true) }
     }
 
