@@ -6,7 +6,7 @@
     <string name="action_search">Pesquisar</string>
     <string name="action_settings">Definições</string>
     <string name="setup_intro">Adicione a sua fonte IPTV. Os dados ficam neste aparelho.</string>
-    <string name="setup_replace_intro">Nova fonte. Se carregar, os favoritos e as categorias afixadas ou ocultas da fonte atual são apagados. As definições do leitor mantêm-se.</string>
+    <string name="setup_replace_intro">Nova fonte. Se carregar, os favoritos e as categorias afixadas da fonte atual são apagados. As definições do leitor mantêm-se.</string>
     <string name="setup_server">Servidor (host)</string>
     <string name="setup_server_hint">http://servidor:porta</string>
     <string name="setup_username">Utilizador</string>
@@ -54,9 +54,9 @@
     <string name="settings_erase">Apagar todos os dados</string>
     <string name="settings_erase_desc">Fonte, canais, favoritos, programação e definições</string>
     <string name="confirm_change_source_title">Editar fonte?</string>
-    <string name="confirm_change_source_text">Alterar o servidor ou o nome de utilizador apaga os favoritos, as preferências de categorias e a programação. Alterar apenas a password conserva-os. As definições de reprodução mantêm-se.</string>
+    <string name="confirm_change_source_text">Alterar o servidor ou o nome de utilizador apaga os favoritos, as preferências de categorias e a programação. Alterar apenas a palavra-passe conserva-os. As definições de reprodução mantêm-se.</string>
     <string name="confirm_erase_title">Apagar todos os dados?</string>
-    <string name="confirm_erase_text">Todos os dados deste aparelho (fonte e credenciais, canais, favoritos, categorias afixadas ou ocultas, programação, definições) serão apagados. Não estão guardados em mais lado nenhum.</string>
+    <string name="confirm_erase_text">Todos os dados deste aparelho (fonte e credenciais, canais, favoritos, categorias afixadas, programação, definições) serão apagados. Não estão guardados em mais lado nenhum.</string>
     <string name="categories_pin">Afixar</string>
     <string name="categories_unpin">Desafixar</string>
     <string name="favorite_add">Adicionar aos favoritos</string>
@@ -75,7 +75,7 @@
     <string name="search_start_title">Encontrar um canal</string>
     <string name="search_start_desc">Escreva parte do nome.</string>
     <string name="search_empty_title">Nenhum canal encontrado</string>
-    <string name="search_empty_desc">As categorias ocultas não entram na pesquisa.</string>
+    <string name="search_empty_desc">Experimente outra parte do nome.</string>
     <string name="player_audio">Áudio</string>
     <string name="player_previous_channel">Canal anterior</string>
     <string name="settings_playback_title">Reprodução</string>
@@ -123,7 +123,7 @@
         <item quantity="other">categorias</item>
     </plurals>
     <string name="settings_hardware_decoding">Descodificação por hardware</string>
-    <string name="settings_hardware_decoding_desc">Mais rápida e poupa bateria. Desliga-a se um canal mostrar a imagem estragada (barras verdes, blocos); aplica-se a partir do próximo canal aberto.</string>
+    <string name="settings_hardware_decoding_desc">Mais rápida e poupa bateria. Desligue-a se um canal mostrar a imagem estragada (barras verdes, blocos); aplica-se a partir do próximo canal aberto.</string>
     <string name="player_info">Informação técnica</string>
     <string name="info_video">Vídeo</string>
     <string name="info_audio">Áudio</string>
@@ -133,11 +133,10 @@
     <string name="info_channels">%1$d canais</string>
     <string name="info_unknown">Ainda desconhecida</string>
 
-    <!-- Live TV specification -->
     <string name="action_back">Voltar</string>
     <string name="search_clear">Limpar pesquisa</string>
     <string name="input_server_empty">Introduza o endereço do servidor, por exemplo https://servidor:8080.</string>
-    <string name="setup_keep_password">Deixe em branco para manter a password atual</string>
+    <string name="setup_keep_password">Deixe em branco para manter a palavra-passe atual</string>
     <string name="settings_guide_off">Desativada</string>
     <string name="settings_guide_url_edit">Editar endereço XMLTV</string>
     <string name="settings_guide_url_set">%1$s · Endereço configurado</string>

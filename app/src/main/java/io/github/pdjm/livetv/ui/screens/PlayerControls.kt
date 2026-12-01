@@ -49,7 +49,6 @@ import io.github.pdjm.livetv.ui.components.edgeLine
 import io.github.pdjm.livetv.ui.components.formatTime
 import io.github.pdjm.livetv.ui.components.timeRange
 import io.github.pdjm.livetv.ui.theme.AppColors
-import io.github.pdjm.livetv.ui.title
 import kotlin.math.roundToLong
 import kotlinx.coroutines.delay
 import java.util.Locale
