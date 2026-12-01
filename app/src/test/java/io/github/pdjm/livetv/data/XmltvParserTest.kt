@@ -13,12 +13,11 @@ class XmltvParserTest {
 
     private fun parse(
         xml: String,
-        relaxed: Boolean = false,
         wanted: (String, List<String>) -> Boolean = { _, _ -> true },
     ): Pair<List<Pair<String, List<String>>>, List<Prog>> {
         val channels = ArrayList<Pair<String, List<String>>>()
         val programmes = ArrayList<Prog>()
-        XmltvParser { KXmlParser().apply { if (relaxed) setFeature("http://xmlpull.org/v1/doc/features.html#relaxed", true) } }.parse(StringReader(xml), object : XmltvParser.Handler {
+        XmltvParser { KXmlParser() }.parse(StringReader(xml), object : XmltvParser.Handler {
             override fun onChannel(id: String, displayNames: List<String>): Boolean {
                 channels += id to displayNames
                 return wanted(id, displayNames)
@@ -96,15 +95,8 @@ class XmltvParserTest {
         // A server script that stops half way, with its error message after the cut
         val failed = cut + "<br />\nFatal error: Maximum execution time exceeded"
         for (xml in listOf(cut, failed)) {
-            for (relaxed in listOf(false, true)) {
-                val error = runCatching { parse(xml, relaxed) }.exceptionOrNull()
-                assertTrue(error != null && LoadError.from(error) is LoadError.BadResponse)
-            }
+            val error = runCatching { parse(xml) }.exceptionOrNull()
+            assertTrue(error != null && LoadError.from(error) is LoadError.BadResponse)
         }
-    }
-
-    @Test
-    fun `the relaxed parser reads a complete guide`() {
-        assertEquals(parse(sample).second, parse(sample, relaxed = true).second)
     }
 }

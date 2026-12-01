@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
-import org.xmlpull.v1.XmlPullParser
 import java.io.BufferedInputStream
 import java.io.InputStream
 import java.io.InputStreamReader
@@ -97,7 +96,7 @@ class GuideRepository(
         Http.cancellable { calls ->
             Http.get(client, url, calls = calls).use { response ->
                 val xml = decompressIfNeeded(response.body.byteStream())
-                XmltvParser(::newPullParser).parse(InputStreamReader(xml, Charsets.UTF_8), handler)
+                XmltvParser(Xml::newPullParser).parse(InputStreamReader(xml, Charsets.UTF_8), handler)
             }
         }
         // Every guide channel is known now: a name shared by several pairs with none
@@ -151,10 +150,6 @@ class GuideRepository(
             val b2 = buffered.read()
             buffered.reset()
             return if (b1 == 0x1f && b2 == 0x8b) GZIPInputStream(buffered, 64 * 1024) else buffered
-        }
-
-        private fun newPullParser(): XmlPullParser = Xml.newPullParser().apply {
-            runCatching { setFeature("http://xmlpull.org/v1/doc/features.html#relaxed", true) }
         }
     }
 }
