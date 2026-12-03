@@ -55,7 +55,7 @@ import io.github.pdjm.livetv.ui.components.ProgrammeBar
 import io.github.pdjm.livetv.ui.components.timeRange
 import io.github.pdjm.livetv.ui.heading
 import io.github.pdjm.livetv.ui.theme.AppColors
-import io.github.pdjm.livetv.ui.title
+import io.github.pdjm.livetv.ui.description
 
 /**
  * The channel playing, above the list: pause, sound, previous channel and full screen.

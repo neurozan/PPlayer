@@ -34,7 +34,7 @@ import io.github.pdjm.livetv.ui.AppViewModel
 import io.github.pdjm.livetv.ui.HomeViewModel
 import io.github.pdjm.livetv.player.PlaybackController
 import io.github.pdjm.livetv.ui.heading
-import io.github.pdjm.livetv.ui.title
+import io.github.pdjm.livetv.ui.description
 import kotlinx.coroutines.delay
 
 private enum class PlayerOverlay { HIDDEN, CONTROLS, TRACKS, MORE, INFO }
