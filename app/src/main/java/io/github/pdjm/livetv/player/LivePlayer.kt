@@ -268,7 +268,7 @@ class LivePlayer(context: Context) {
         val extractors = DefaultExtractorsFactory().setTsExtractorFlags(
             DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS,
         )
-        // Live only: a short start, a few seconds kept ahead
+        // Live: playback starts after 1.5 s of stream (3 s after a stall); 15 to 30 s kept ahead
         val buffer = DefaultLoadControl.Builder()
             .setBufferDurationsMs(15_000, 30_000, 1_500, 3_000)
             .build()
@@ -325,7 +325,7 @@ class LivePlayer(context: Context) {
             ) pause()
         }
 
-        // A call (the sound taken for a while): paused too, "Live" opens it again
+        // A call (the sound taken for a while): paused too, "Go live" opens it again
         override fun onPlaybackSuppressionReasonChanged(playbackSuppressionReason: Int) {
             if (playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS) pause()
         }

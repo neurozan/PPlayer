@@ -182,7 +182,7 @@ private fun IconLabel(icon: ImageVector, text: String) {
 // ---- Sections ---------------------------------------------------------------------------
 
 @Composable
-internal fun SourcesSection(settings: SettingsViewModel, home: HomeViewModel, onChangeAccount: () -> Unit) {
+internal fun SourceSection(settings: SettingsViewModel, home: HomeViewModel, onEditSource: () -> Unit) {
     val values by settings.values.collectAsStateWithLifecycle()
     val account by settings.account.collectAsStateWithLifecycle()
     val expiresAt by settings.accountExpiresAt.collectAsStateWithLifecycle()
@@ -199,7 +199,7 @@ internal fun SourcesSection(settings: SettingsViewModel, home: HomeViewModel, on
             FilledTonalButton(onClick = settings::refreshNow, enabled = !refreshing, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
                 IconLabel(AppIcons.Refresh, stringResource(if (refreshing) R.string.settings_refreshing else R.string.settings_refresh))
             }
-            OutlinedButton(onClick = onChangeAccount) { Text(stringResource(R.string.settings_edit)) }
+            OutlinedButton(onClick = onEditSource) { Text(stringResource(R.string.settings_edit)) }
         },
     ) {
         when (val s = account) {
@@ -380,7 +380,7 @@ internal fun PlaybackSection(settings: SettingsViewModel) {
 }
 
 @Composable
-internal fun AppSection(onErase: () -> Unit) {
+internal fun DataSection(onErase: () -> Unit) {
     SettingsCard(stringResource(R.string.settings_data_title), icon = null) {
         OptionRow(stringResource(R.string.settings_erase), stringResource(R.string.settings_erase_desc))
         Button(

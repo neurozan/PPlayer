@@ -22,14 +22,15 @@ fun AccountInput.Problem.message(): Int = when (this) {
     AccountInput.Problem.PASSWORD -> R.string.input_password
 }
 
+/** What happened and what to try, under the [heading]. */
 @StringRes
-fun PlaybackError.title(): Int = when (this) {
+fun PlaybackError.description(): Int = when (this) {
     PlaybackError.NETWORK -> R.string.play_error_network
     PlaybackError.UNSUPPORTED_FORMAT -> R.string.play_error_format
     PlaybackError.UNKNOWN -> R.string.play_error_unknown
 }
 
-/** Short title of the playback error card; [title] is its explanation. */
+/** Short title of the playback error card; [description] explains it. */
 @StringRes
 fun PlaybackError.heading(): Int = when (this) {
     PlaybackError.NETWORK -> R.string.play_heading_network

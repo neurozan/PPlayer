@@ -147,7 +147,7 @@ fun PlayerScreen(app: AppViewModel, playback: PlaybackController, home: HomeView
         session.error?.let { error ->
             PlaybackErrorOverlay(
                 heading = stringResource(error.heading()),
-                body = stringResource(error.title()),
+                body = stringResource(error.description()),
                 retrying = session.retrying,
                 onRetry = playback::retryNow,
                 onClose = app::stopWatching,

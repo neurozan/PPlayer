@@ -11,7 +11,7 @@ sealed interface CategoryKey {
     }
 
     companion object {
-        /** Unknown values open the favourites. */
+        /** Null for an unknown value: the caller picks the entry then. */
         fun decode(text: String?): CategoryKey? = when {
             text == "fav" -> Favorites
             text?.startsWith("cat:") == true -> Provider(text.removePrefix("cat:"))

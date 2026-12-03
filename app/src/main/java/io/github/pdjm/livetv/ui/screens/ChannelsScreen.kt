@@ -100,9 +100,9 @@ internal fun ColumnScope.ChannelsContent(
             ChannelList(
                 channels = channels,
                 home = home,
-                guideEnabled = guideActive,
+                guideActive = guideActive,
                 onPlay = app::play,
-                restoreChannelId = playingId,
+                playingId = playingId,
                 contentPadding = PaddingValues(bottom = 16.dp),
             )
         }

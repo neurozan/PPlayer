@@ -57,10 +57,10 @@ fun SettingsScreen(app: AppViewModel, home: HomeViewModel, settings: SettingsVie
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            SourcesSection(settings, home, onChangeAccount = { confirm = Confirm.CHANGE_SOURCE })
+            SourceSection(settings, home, onEditSource = { confirm = Confirm.CHANGE_SOURCE })
             GuideSection(settings)
             PlaybackSection(settings)
-            AppSection(onErase = { confirm = Confirm.ERASE })
+            DataSection(onErase = { confirm = Confirm.ERASE })
             AboutSection()
         }
     }
@@ -73,7 +73,7 @@ fun SettingsScreen(app: AppViewModel, home: HomeViewModel, settings: SettingsVie
             confirmText = stringResource(R.string.action_continue),
             onConfirm = {
                 confirm = null
-                app.changeAccount()
+                app.editSource()
             },
             onDismiss = { confirm = null },
         )

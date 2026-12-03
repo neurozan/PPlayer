@@ -130,7 +130,7 @@ fun PlayerPreview(app: AppViewModel, playback: PlaybackController, modifier: Mod
         session.error?.let { error ->
             PlaybackErrorOverlay(
                 heading = stringResource(error.heading()),
-                body = stringResource(error.title()),
+                body = stringResource(error.description()),
                 retrying = session.retrying,
                 onRetry = playback::retryNow,
                 onClose = app::stopWatching,
@@ -147,7 +147,7 @@ private fun PreviewButton(icon: ImageVector, label: String, onClick: () -> Unit)
     }
 }
 
-/** Under the picture on phones: the logo, number and name of the channel playing. */
+/** Under the picture (phones, narrow wide-screen columns): the logo, number and name of the channel playing. */
 @Composable
 fun NowPlayingStrip(channel: ChannelEntity, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme

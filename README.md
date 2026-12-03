@@ -41,15 +41,14 @@ subscriptions.
   guide is downloaded again, right after it. After a failed automatic download the next one waits
   an hour (the sync button does not). The hours can be corrected in whole hours (−12 to +12),
   without a new download.
-- **Library:** favourites (with a reorder mode), pinned categories, one search (shared by the
-  channels page and the full-screen channel panel), and an automatic refresh of the channels
+- **Library:** favourites (with a reorder mode), pinned categories, a channel search, and an automatic refresh of the channels
   every 12 hours while the app is on screen.
 - **Interface:** Material 3 components, dark scheme built on the app's blue, Inter type.
 
 The account is kept in the app's private storage (not encrypted, never backed up). Credentials
 are sent to the provider with every request (Xtream puts them in the addresses) and travel in
-clear text on http servers. The channel lists and guide downloads that start on https are never
-redirected to http; the stream follows the provider's redirects, http or https.
+clear text on http servers. The channel lists, the guide and the stream follow the provider's
+redirects, http or https.
 
 ## Code
 

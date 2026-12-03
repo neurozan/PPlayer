@@ -152,7 +152,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         playback.choose(channel)
     }
 
-    /** Full screen on or off for the channel playing (button, Back, or the phone turned). */
+    /** Full screen on or off for the channel playing (its buttons, or the phone turned). */
     fun fullScreen(on: Boolean) {
         when {
             on && _screen.value == Screen.Home && playback.chosen.value != null -> _screen.value = Screen.Player
@@ -178,6 +178,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     /** The current source, for the edit form (server and username filled in). */
     val currentAccount: XtreamAccount? get() = repository.account.value
+
+    /** The setup form for the current source (from the settings). */
+    fun editSource() {
+        // No failure of an earlier attempt on the new form
+        _setup.value = SetupState()
+        _screen.value = Screen.Setup(SetupMode.EDIT)
+    }
 
     /**
      * Connects the source typed in the setup. Editing, an empty password keeps the current one
@@ -240,12 +247,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** App back in front: catch up with what is stale (start-up does it once the account is read). */
     private fun maintain() {
         if (_screen.value != Screen.Loading) sync.maintain()
-    }
-
-    fun changeAccount() {
-        // No failure of an earlier attempt on the new form
-        _setup.value = SetupState()
-        _screen.value = Screen.Setup(SetupMode.EDIT)
     }
 
     fun eraseAll() {

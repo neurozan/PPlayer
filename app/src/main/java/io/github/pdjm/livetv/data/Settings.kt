@@ -40,7 +40,7 @@ class Settings(context: Context) {
     val values: StateFlow<Values> = _values.asStateFlow()
 
     private fun read() = Values(
-        guideSource = runCatching { GuideSource.valueOf(prefs.getString(GUIDE_MODE, "OFF")!!) }.getOrDefault(GuideSource.OFF),
+        guideSource = runCatching { GuideSource.valueOf(prefs.getString(GUIDE_SOURCE, "OFF")!!) }.getOrDefault(GuideSource.OFF),
         guideUrl = prefs.getString(GUIDE_URL, null),
         streamFormat = runCatching { StreamFormat.valueOf(prefs.getString(STREAM_FORMAT, "TS")!!) }.getOrDefault(StreamFormat.TS),
         guideShiftMinutes = prefs.getInt(GUIDE_SHIFT, 0),
@@ -54,12 +54,12 @@ class Settings(context: Context) {
         _values.value = read()
     }
 
-    fun setGuideSource(value: GuideSource) = edit { putString(GUIDE_MODE, value.name) }
+    fun setGuideSource(value: GuideSource) = edit { putString(GUIDE_SOURCE, value.name) }
 
     /** Saves the own address; null removes it (and turns the guide off if it was in use). */
     fun setGuideUrl(value: String?) = edit {
         putString(GUIDE_URL, value)
-        if (value == null && _values.value.guideSource == GuideSource.CUSTOM) putString(GUIDE_MODE, GuideSource.OFF.name)
+        if (value == null && _values.value.guideSource == GuideSource.CUSTOM) putString(GUIDE_SOURCE, GuideSource.OFF.name)
     }
 
     fun setStreamFormat(value: StreamFormat) = edit { putString(STREAM_FORMAT, value.name) }
@@ -124,7 +124,8 @@ class Settings(context: Context) {
 
         private const val ACCOUNT = "account"
         private const val FILL_SCREEN = "fill_screen"
-        private const val GUIDE_MODE = "guide_mode"
+        // Stored under its first name
+        private const val GUIDE_SOURCE = "guide_mode"
         private const val GUIDE_URL = "guide_url"
         private const val STREAM_FORMAT = "stream_format"
         private const val LAST_REFRESH = "last_refresh"

@@ -54,15 +54,16 @@ import kotlinx.coroutines.flow.map
 fun ChannelList(
     channels: List<ChannelEntity>,
     home: HomeViewModel,
-    guideEnabled: Boolean,
+    guideActive: Boolean,
     onPlay: (ChannelEntity) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
-    restoreChannelId: Long? = null,
+    /** The channel playing: its row is marked, and the list scrolls to it on arrival */
+    playingId: Long? = null,
 ) {
     val state = rememberLazyListState()
     val favorites by home.favoriteIds.collectAsStateWithLifecycle()
-    val nowNext = if (guideEnabled) {
+    val nowNext = if (guideActive) {
         val programmes = remember(home, state, channels) {
             // Read by blocks of rows around the screen: the request changes every GUIDE_BLOCK rows,
             // not with each row scrolled past, and the rows just below or above are ready
@@ -77,17 +78,17 @@ fun ChannelList(
         }
         programmes.collectAsStateWithLifecycle(initialValue = emptyMap()).value
     } else emptyMap()
-    val restoreIndex = remember(restoreChannelId, channels) { channels.indexOfFirst { it.id == restoreChannelId } }
+    val playingIndex = remember(playingId, channels) { channels.indexOfFirst { it.id == playingId } }
     LazyColumn(state = state, modifier = modifier.fillMaxSize(), contentPadding = contentPadding) {
         items(channels, key = { it.id }) { channel ->
-            ChannelRow(channel, channel.id in favorites, channel.id == restoreChannelId,
-                guideEnabled && channel.guideId != null, channel.guideId?.let { nowNext[it] },
+            ChannelRow(channel, channel.id in favorites, channel.id == playingId,
+                guideActive && channel.guideId != null, channel.guideId?.let { nowNext[it] },
                 { onPlay(channel) }, { home.toggleFavorite(channel.id) })
         }
     }
     // Restore on arrival (also when data arrives later), not when favourites move an index.
-    LaunchedEffect(restoreChannelId, restoreIndex >= 0) {
-        val index = restoreIndex
+    LaunchedEffect(playingId, playingIndex >= 0) {
+        val index = playingIndex
         if (index >= 0) {
             if (state.layoutInfo.visibleItemsInfo.none { it.index == index }) state.scrollToItem(index)
         }
@@ -95,7 +96,7 @@ fun ChannelList(
 }
 
 @Composable
-private fun ChannelRow(channel: ChannelEntity, favorite: Boolean, active: Boolean,
+private fun ChannelRow(channel: ChannelEntity, favorite: Boolean, playing: Boolean,
     /** The row keeps the programme lines' room from the start: no jump when they arrive */
     hasGuide: Boolean, nowNext: NowNext?,
     onPlay: () -> Unit, onToggleFavorite: () -> Unit) {
@@ -141,14 +142,14 @@ private fun ChannelRow(channel: ChannelEntity, favorite: Boolean, active: Boolea
                 )
             }
         },
-        colors = ListItemDefaults.colors(containerColor = if (active) colors.secondaryContainer else Color.Transparent),
+        colors = ListItemDefaults.colors(containerColor = if (playing) colors.secondaryContainer else Color.Transparent),
         modifier = Modifier.clickable(onClick = onPlay),
     )
 }
 
 /** Search results: the same rows and favourite actions as the channel list. */
 @Composable
-fun SearchResults(app: AppViewModel, home: HomeViewModel, restoreChannelId: Long?) {
+fun SearchResults(app: AppViewModel, home: HomeViewModel, playingId: Long?) {
     val query by home.query.collectAsStateWithLifecycle()
     val page by home.searchResults.collectAsStateWithLifecycle()
     val results = page.channels
@@ -169,12 +170,12 @@ fun SearchResults(app: AppViewModel, home: HomeViewModel, restoreChannelId: Long
                 query.isBlank() -> EmptyState(AppIcons.Search, stringResource(R.string.search_start_title), stringResource(R.string.search_start_desc), Modifier.padding(16.dp))
                 results.isEmpty() -> EmptyState(AppIcons.Tv, stringResource(R.string.search_empty_title), stringResource(R.string.search_empty_desc), Modifier.padding(16.dp))
                 else -> ChannelList(
-                    channels = results, home = home, guideEnabled = guideActive,
+                    channels = results, home = home, guideActive = guideActive,
                     onPlay = {
                         keyboard?.hide()
                         app.play(it)
                     },
-                    restoreChannelId = restoreChannelId,
+                    playingId = playingId,
                     contentPadding = PaddingValues(bottom = 16.dp),
                 )
             }
