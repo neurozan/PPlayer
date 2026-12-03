@@ -75,9 +75,9 @@ Requirements: JDK 17 and the Android SDK (API 37). Then:
 ./gradlew assembleDebug          # app/build/outputs/apk/debug/
 ```
 
-GitHub Actions runs tests, lint and a debug build. Pushes and manual runs on `main` build a
+GitHub Actions runs the tests and a debug build. Pushes and manual runs on `main` build a
 signed APK (64-bit ARM) as the `live-tv-apk` artifact when the signing secrets
-are configured; without them the debug APK is published as `live-tv-debug-apk`.
+are configured; without them no APK is published.
 
 UI names describe their role: `AppColors`, `AppIcons`, and `*Screen` destinations. Sizes are in dp and sp. The theme defines one font family; the app root paints the main background.
 Keep resource names and both translations in sync.
@@ -104,6 +104,6 @@ FFmpeg audio decoder built by the Jellyfin project
 Release APKs are signed with one fixed key, so each new APK installs as an update of the
 previous one. The key is not in the repository: it lives in two GitHub Actions secrets,
 `LIVETV_KEYSTORE` (the PKCS12 keystore in base64, alias `livetv`) and `LIVETV_KEYSTORE_PASSWORD`.
-Without them CI publishes the debug APKs instead. Keep a copy of the key: Android refuses to
+Without them CI publishes no APK. Keep a copy of the key: Android refuses to
 update the app with an APK signed by any other key. On CI the version code is the GitHub Actions
 run number (renaming or moving the workflow starts it again); the version name ends with it.

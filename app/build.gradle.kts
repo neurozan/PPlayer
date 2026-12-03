@@ -21,9 +21,6 @@ android {
         ndk { abiFilters += "arm64-v8a" }
     }
 
-    // No x86_64 on purpose (see abiFilters): ChromeOS and the emulator are not targets
-    lint { disable += "ChromeOsAbiSupport" }
-
     // One fixed key for every release build: Android updates an app only with an APK signed by
     // the same key. The key is not in the repository: CI writes it from its secrets
     // (LIVETV_KEYSTORE_FILE, LIVETV_KEYSTORE_PASSWORD); without them no release APK is signed.

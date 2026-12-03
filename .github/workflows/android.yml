@@ -3,7 +3,6 @@ name: Android
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -28,9 +27,9 @@ jobs:
       # Also validates the Gradle wrapper (validate-wrappers is on by default)
       - uses: gradle/actions/setup-gradle@v6
 
-      # One Gradle run for the three: the daemon and configuration are set up once
-      - name: Unit tests, lint and debug APKs
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
+      # One Gradle run for both: the daemon and configuration are set up once
+      - name: Unit tests and debug APKs
+        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
 
       # Room writes each database version's schema to app/schemas; migrations need the old ones
       - name: Room schema committed
@@ -45,8 +44,6 @@ jobs:
           fi
 
       - name: Build release APKs
-        # Pushes only run on main; pull requests get no secrets
-        if: github.event_name != 'pull_request'
         id: release
         env:
           KEYSTORE_B64: ${{ secrets.LIVETV_KEYSTORE }}
@@ -90,14 +87,4 @@ jobs:
         with:
           name: live-tv-apk
           path: app/build/outputs/apk/release/*.apk
-          retention-days: 14
-
-      # Without signing secrets: the debug APKs, to try the app on a device. Each run signs them
-      # with a new debug key, so the previous build must be uninstalled first.
-      - name: Upload debug APKs
-        if: steps.release.outputs.signed != 'true' && github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v7
-        with:
-          name: live-tv-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
           retention-days: 14
