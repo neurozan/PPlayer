@@ -165,17 +165,19 @@ private fun WideHome(
 }
 
 /**
- * Wide screens: the picture with the channel and its programme beside it (or, in a narrower
- * column, the picture over the channel name). At most 45 % of the height, so the list keeps room.
+ * Wide screens: the picture with the channel and its programme beside it when 200 dp are left for
+ * them (else the picture over the channel name). At most 45 % of the height, so the list keeps room.
  * The picture is not rounded: the video surface would not follow the corners.
  */
 @Composable
 private fun PlayingArea(app: AppViewModel, home: HomeViewModel, playback: PlaybackController, playing: ChannelEntity) {
     val screenHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
-        val beside = maxWidth >= 640.dp
-        val room = if (beside) maxWidth * 0.66f else maxWidth
-        val height = minOf(room * 9f / 16f, screenHeight * 0.45f)
+        val widest = screenHeight * 0.45f * 16f / 9f
+        val besideWidth = minOf(maxWidth * 0.66f, widest)
+        // The programme beside the picture whenever it has room (also a phone in landscape)
+        val beside = maxWidth - besideWidth - 16.dp >= 200.dp
+        val height = (if (beside) besideWidth else minOf(maxWidth, widest)) * 9f / 16f
         if (beside) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 PlayerPreview(app, playback, Modifier.width(height * 16f / 9f).height(height))

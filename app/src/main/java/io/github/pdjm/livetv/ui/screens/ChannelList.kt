@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,17 +64,19 @@ fun ChannelList(
 ) {
     val state = rememberLazyListState()
     val favorites by home.favoriteIds.collectAsStateWithLifecycle()
+    // Followed by the same request: a new list (a favourite removed, a refresh) does not empty the rows
+    val currentChannels by rememberUpdatedState(channels)
     val nowNext = if (guideActive) {
-        val programmes = remember(home, state, channels) {
+        val programmes = remember(home, state) {
             // Read by blocks of rows around the screen: the request changes every GUIDE_BLOCK rows,
             // not with each row scrolled past, and the rows just below or above are ready
-            home.nowNext(snapshotFlow { state.firstVisibleItemIndex / GUIDE_BLOCK }
+            home.nowNext(snapshotFlow { state.firstVisibleItemIndex / GUIDE_BLOCK to currentChannels }
                 .distinctUntilChanged()
-                .map { block ->
+                .map { (block, list) ->
                     val from = ((block - 1) * GUIDE_BLOCK).coerceAtLeast(0)
-                    val to = ((block + 2) * GUIDE_BLOCK).coerceAtMost(channels.size)
+                    val to = ((block + 2) * GUIDE_BLOCK).coerceAtMost(list.size)
                     if (from >= to) emptySet()
-                    else channels.subList(from, to).mapNotNullTo(HashSet()) { it.guideId }
+                    else list.subList(from, to).mapNotNullTo(HashSet()) { it.guideId }
                 })
         }
         programmes.collectAsStateWithLifecycle(initialValue = emptyMap()).value
