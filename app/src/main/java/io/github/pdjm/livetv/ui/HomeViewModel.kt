@@ -159,13 +159,15 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** The category remembered may be gone (another provider, a list without it any more). */
+    /** A new source opens on its first category (or the favourites); a category gone is replaced. */
     private suspend fun fixSelection(list: List<CategoryItem>) {
         val key = _selected.value
-        if (key is CategoryKey.Provider && list.none { it.id == key.id }) {
+        if (app.settings.lastCategoryKey == null && list.isNotEmpty()) {
+            // Nothing chosen on this source yet: the favourites, or the first category without them
+            val noFavorites = db.channels().favorites().first().isEmpty()
+            select(if (noFavorites) CategoryKey.Provider(list.first().id) else CategoryKey.Favorites)
+        } else if (key is CategoryKey.Provider && list.none { it.id == key.id }) {
             select(list.firstOrNull()?.let { CategoryKey.Provider(it.id) } ?: CategoryKey.Favorites)
-        } else if (key == CategoryKey.Favorites && app.settings.lastCategoryKey == null && list.isNotEmpty()) {
-            if (db.channels().favorites().first().isEmpty()) select(CategoryKey.Provider(list.first().id))
         }
     }
 

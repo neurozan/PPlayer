@@ -79,6 +79,8 @@ class PlaybackController(
     private fun setChosen(next: ChannelEntity) {
         val before = _chosen.value
         if (before != null && before.id != next.id) _previous.value = before
+        // The channel closed and chosen again: it is not its own previous channel
+        else if (_previous.value?.id == next.id) _previous.value = null
         _chosen.value = next
         follow()
     }

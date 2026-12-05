@@ -8,13 +8,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -79,6 +84,8 @@ internal fun PlayerControls(
 ) {
     val padX = 20.dp
     val padY = 16.dp
+    // In landscape the picture goes under the camera; the controls stay clear of it
+    val cutout = WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)
 
     val closeLabel = stringResource(R.string.player_exit_full_screen)
     val subtitles = tracks.any { it.type == Track.Type.SUBTITLE }
@@ -89,6 +96,7 @@ internal fun PlayerControls(
                 Modifier
                     .fillMaxWidth()
                     .background(AppColors.Scrim)
+                    .windowInsetsPadding(cutout)
                     .padding(start = padX, end = padX, top = padY, bottom = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -119,6 +127,7 @@ internal fun PlayerControls(
                 Modifier
                     .fillMaxWidth()
                     .background(AppColors.Scrim)
+                    .windowInsetsPadding(cutout)
                     .padding(start = padX, end = padX, top = 24.dp, bottom = padY),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -158,10 +167,10 @@ internal fun PlayerControls(
         }
         // Over the picture, above the bar: the bar itself does not move
         if (tracksOpen) {
-            TracksPopup(tracks, onPickTrack, Modifier.align(Alignment.BottomEnd).padding(end = padX, bottom = padY + 50.dp))
+            TracksPopup(tracks, onPickTrack, Modifier.align(Alignment.BottomEnd).windowInsetsPadding(cutout).padding(end = padX, bottom = padY + 50.dp))
         }
         if (infoOpen) {
-            InfoPopup(info, Modifier.align(Alignment.BottomEnd).padding(end = padX, bottom = padY + 50.dp))
+            InfoPopup(info, Modifier.align(Alignment.BottomEnd).windowInsetsPadding(cutout).padding(end = padX, bottom = padY + 50.dp))
         }
     }
 }

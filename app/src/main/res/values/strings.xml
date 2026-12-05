@@ -33,7 +33,7 @@
     <string name="tracks_unknown_language">Unknown language</string>
     <string name="tracks_channels">%1$d ch</string>
     <string name="play_error_network">Could not open or maintain the connection to the stream.</string>
-    <string name="play_error_format">This device cannot decode this channel\'s video.</string>
+    <string name="play_error_format">This device cannot decode this channel\'s video. If hardware decoding is on, try turning it off in the settings.</string>
     <string name="play_error_unknown">The channel could not be played.</string>
     <string name="play_retrying">Trying again shortly…</string>
     <string name="settings_refreshing">Updating…</string>

@@ -32,7 +32,7 @@
     <string name="tracks_unknown_language">Idioma desconhecido</string>
     <string name="tracks_channels">%1$d canais</string>
     <string name="play_error_network">Não foi possível estabelecer ou manter a ligação à emissão.</string>
-    <string name="play_error_format">Este aparelho não consegue descodificar o vídeo deste canal.</string>
+    <string name="play_error_format">Este aparelho não consegue descodificar o vídeo deste canal. Se a descodificação por hardware estiver ligada, experimente desligá-la nas Definições.</string>
     <string name="play_error_unknown">Não foi possível reproduzir o canal.</string>
     <string name="play_retrying">Nova tentativa dentro de momentos…</string>
     <string name="settings_refreshing">A atualizar…</string>

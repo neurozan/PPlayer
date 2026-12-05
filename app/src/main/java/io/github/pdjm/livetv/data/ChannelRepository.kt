@@ -81,6 +81,8 @@ class ChannelRepository(
     private suspend fun publish(account: XtreamAccount, catalog: Catalog) {
         val previous = _account.value
         val providerChanged = previous != null && !previous.sameProvider(account)
+        // Before the new list appears: the list screen then opens it on its first category
+        if (providerChanged) settings.lastCategoryKey = null
         db.withTransaction {
             // Same provider: each channel keeps its guide channel (new ones are paired by the next download)
             val pairing = if (providerChanged) emptyMap() else db.channels().pairing().associate { it.id to it.guideId }
@@ -99,7 +101,6 @@ class ChannelRepository(
         _account.value = account
         if (providerChanged) {
             settings.lastChannelId = -1L
-            settings.lastCategoryKey = null
             settings.lastGuideSyncAt = 0L
             settings.lastGuideFailureAt = 0L
         }

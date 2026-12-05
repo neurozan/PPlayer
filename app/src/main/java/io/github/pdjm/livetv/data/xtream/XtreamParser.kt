@@ -55,7 +55,7 @@ object XtreamParser {
         val result = ArrayList<CategoryEntity>()
         val seen = HashSet<String>()
         forEachObject(reader) { fields ->
-            val id = fields["category_id"] ?: return@forEachObject
+            val id = fields["category_id"]?.trim() ?: return@forEachObject
             if (!seen.add(id)) return@forEachObject
             val name = fields["category_name"]?.trim().orEmpty().ifEmpty { id }
             result += CategoryEntity(id, name, result.size)
