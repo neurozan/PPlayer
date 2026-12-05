@@ -113,9 +113,9 @@ fun PlayerScreen(app: AppViewModel, playback: PlaybackController, home: HomeView
             visible = nowNext?.now != null || nowNext?.next != null,
             enter = fadeIn(),
             exit = fadeOut(),
-            // Clear of the camera in landscape, like the controls under it
+            // Clear of the camera, like the controls under it
             modifier = Modifier.align(Alignment.BottomStart)
-                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
                 .padding(start = 20.dp, bottom = 96.dp),
         ) {
             if (nowNext != null) ProgrammeBanner(nowNext)

@@ -2,9 +2,13 @@ package io.github.pdjm.livetv.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -46,6 +50,8 @@ fun SettingsScreen(app: AppViewModel, home: HomeViewModel, settings: SettingsVie
             TopAppBar(
                 title = { Text(stringResource(R.string.action_settings)) },
                 navigationIcon = { IconButton(onClick = { app.back() }) { Icon(AppIcons.Back, stringResource(R.string.action_back)) } },
+                // The camera too, not only the system bars (in landscape it is on a side)
+                windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
             )
         },
     ) { padding ->

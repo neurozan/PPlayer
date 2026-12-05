@@ -84,8 +84,10 @@ internal fun PlayerControls(
 ) {
     val padX = 20.dp
     val padY = 16.dp
-    // In landscape the picture goes under the camera; the controls stay clear of it
-    val cutout = WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)
+    // The picture goes under the camera; the controls stay clear of it, on the sides and on the
+    // edge each bar touches (a tablet's camera is above the picture in landscape)
+    val cutoutTop = WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
+    val cutoutBottom = WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
 
     val closeLabel = stringResource(R.string.player_exit_full_screen)
     val subtitles = tracks.any { it.type == Track.Type.SUBTITLE }
@@ -96,7 +98,7 @@ internal fun PlayerControls(
                 Modifier
                     .fillMaxWidth()
                     .background(AppColors.Scrim)
-                    .windowInsetsPadding(cutout)
+                    .windowInsetsPadding(cutoutTop)
                     .padding(start = padX, end = padX, top = padY, bottom = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -127,7 +129,7 @@ internal fun PlayerControls(
                 Modifier
                     .fillMaxWidth()
                     .background(AppColors.Scrim)
-                    .windowInsetsPadding(cutout)
+                    .windowInsetsPadding(cutoutBottom)
                     .padding(start = padX, end = padX, top = 24.dp, bottom = padY),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -167,10 +169,10 @@ internal fun PlayerControls(
         }
         // Over the picture, above the bar: the bar itself does not move
         if (tracksOpen) {
-            TracksPopup(tracks, onPickTrack, Modifier.align(Alignment.BottomEnd).windowInsetsPadding(cutout).padding(end = padX, bottom = padY + 50.dp))
+            TracksPopup(tracks, onPickTrack, Modifier.align(Alignment.BottomEnd).windowInsetsPadding(cutoutBottom).padding(end = padX, bottom = padY + 50.dp))
         }
         if (infoOpen) {
-            InfoPopup(info, Modifier.align(Alignment.BottomEnd).windowInsetsPadding(cutout).padding(end = padX, bottom = padY + 50.dp))
+            InfoPopup(info, Modifier.align(Alignment.BottomEnd).windowInsetsPadding(cutoutBottom).padding(end = padX, bottom = padY + 50.dp))
         }
     }
 }
