@@ -90,6 +90,8 @@ private fun PhoneHome(
     // Transparent: the picture is drawn beneath the preview (VideoLayer)
     Scaffold(
         containerColor = Color.Transparent,
+        // The camera too, not only the system bars (in landscape it is on a side); the keyboard as well
+        contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             if (searching) {
                 SearchBar(home, onClose = { app.setSearching(false) })
@@ -123,7 +125,7 @@ private fun WideHome(
     categories: List<CategoryItem>,
     selected: CategoryKey,
 ) {
-    Scaffold(containerColor = Color.Transparent) { padding ->
+    Scaffold(containerColor = Color.Transparent, contentWindowInsets = WindowInsets.safeDrawing) { padding ->
         Row(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             Column(Modifier.width(320.dp).fillMaxHeight()) {
                 if (searching) {
@@ -219,6 +221,7 @@ private fun SearchBar(home: HomeViewModel, onClose: () -> Unit) {
     val field = remember { FocusRequester() }
     TopAppBar(
         navigationIcon = { IconButton(onClick = onClose) { Icon(AppIcons.Back, stringResource(R.string.action_back)) } },
+        windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
         title = {
             TextField(
                 value = query,

@@ -46,6 +46,8 @@ fun SettingsScreen(app: AppViewModel, home: HomeViewModel, settings: SettingsVie
     var confirm by rememberSaveable { mutableStateOf<Confirm?>(null) }
 
     Scaffold(
+        // The camera too, not only the system bars (in landscape it is on a side); the keyboard as well
+        contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.action_settings)) },
