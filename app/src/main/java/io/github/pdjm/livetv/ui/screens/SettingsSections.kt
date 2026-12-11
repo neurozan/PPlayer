@@ -256,6 +256,7 @@ internal fun GuideSection(settings: SettingsViewModel) {
         }
         if (editing) {
             GuideUrlForm(
+                current = values.guideUrl,
                 onSave = { url ->
                     settings.setGuideUrl(url, use = true)
                     editing = false
@@ -296,11 +297,11 @@ internal fun GuideSection(settings: SettingsViewModel) {
 /** Scheme and host only: the full address may carry a token. */
 private fun shortAddress(url: String): String = url.toHttpUrlOrNull()?.let { "${it.scheme}://${it.host}" } ?: "—"
 
-/** Own guide address: http(s) with a host; empty removes it. */
+/** Own guide address, starting from the [current] one: http(s) with a host; empty removes it. */
 @Composable
-private fun GuideUrlForm(onSave: (String?) -> Unit, onCancel: () -> Unit) {
+private fun GuideUrlForm(current: String?, onSave: (String?) -> Unit, onCancel: () -> Unit) {
     // Not kept in the state Android saves: the address may carry a token
-    var text by remember { mutableStateOf("") }
+    var text by remember { mutableStateOf(current.orEmpty()) }
     var invalid by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(

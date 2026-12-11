@@ -326,6 +326,7 @@ private fun TrackItem(label: String, selected: Boolean, onClick: () -> Unit, mod
     Row(
         modifier
             .fillMaxWidth()
+            .focusRing()
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

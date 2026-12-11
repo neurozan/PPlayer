@@ -77,6 +77,17 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         .map { rows -> SearchPage(rows.take(SEARCH_LIMIT), rows.size > SEARCH_LIMIT) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), SearchPage(emptyList(), false))
 
+    /**
+     * The channel [step] places from [channel], round at the ends: in the list shown, else (opened
+     * from the search or another category) in the channel's own category.
+     */
+    suspend fun nextChannel(channel: ChannelEntity, step: Int): ChannelEntity? {
+        val list = channels.value.takeIf { list -> list.any { it.id == channel.id } }
+            ?: app.channels.channelsOf(CategoryKey.Provider(channel.categoryId)).first()
+        val at = list.indexOfFirst { it.id == channel.id }
+        return if (at < 0) null else list[(at + step).mod(list.size)]
+    }
+
     fun select(key: CategoryKey) {
         _selected.value = key
         app.settings.lastCategoryKey = key.encode()

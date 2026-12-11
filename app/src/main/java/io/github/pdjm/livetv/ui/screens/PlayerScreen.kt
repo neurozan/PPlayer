@@ -20,6 +20,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +53,7 @@ import io.github.pdjm.livetv.ui.HomeViewModel
 import io.github.pdjm.livetv.ui.description
 import io.github.pdjm.livetv.ui.heading
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private enum class PlayerOverlay { HIDDEN, CONTROLS, TRACKS, MORE, INFO }
 
@@ -80,15 +82,16 @@ fun PlayerScreen(app: AppViewModel, playback: PlaybackController, home: HomeView
     val retryFocus = remember { FocusRequester() }
     var screenFocused by remember { mutableStateOf(false) }
     var intoControls by remember { mutableStateOf(true) }
-    val channels by home.channels.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
 
-    // The next or previous channel of the list on the main screen, round at its ends
+    // The next or previous channel of the list on the main screen (or of the channel's category)
     fun zap(step: Int) {
-        val at = channels.indexOfFirst { it.id == channel.id }
-        if (at < 0) return
-        playback.choose(channels[(at + step).mod(channels.size)])
-        intoControls = false
-        showControls()
+        scope.launch {
+            val next = home.nextChannel(channel, step) ?: return@launch
+            playback.choose(next)
+            intoControls = false
+            showControls()
+        }
     }
 
     fun onKey(event: KeyEvent): Boolean {

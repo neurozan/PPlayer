@@ -75,8 +75,9 @@ internal fun VideoLayer(player: LivePlayer, slot: VideoSlot, fill: Boolean) {
         AndroidView(
             factory = { context -> SurfaceView(context).also { player.attach(it.holder) } },
             modifier = Modifier.fillMaxSize().layout { measurable, constraints ->
-                val width = constraints.maxWidth
-                val height = constraints.maxHeight
+                // Never 0: a 0 × 0 place without a picture size would divide 0 by 0
+                val width = constraints.maxWidth.coerceAtLeast(1)
+                val height = constraints.maxHeight.coerceAtLeast(1)
                 val picture = aspect.takeIf { it > 0f } ?: (width.toFloat() / height)
                 // Fitted: limited by the side where the place is narrower than the picture; covering: the other
                 val wider = width.toFloat() / height > picture
