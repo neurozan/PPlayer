@@ -20,8 +20,10 @@ subscriptions.
   fails); closing the window stops it.
 - **TV:** on the TV home screen (banner), laid out like a tablet held sideways, never turned. With
   the remote: OK on the picture above the list opens the full screen; there, OK goes into the
-  controls, Up/Down and CH+/CH− change to the next or previous channel of the list (round at its
-  ends) and show its name, Play/Pause pauses. A ring marks the channel row and category the
+  controls (back on the picture when they hide), Up/Down and CH+/CH− change to the next or
+  previous channel of the list, or of the channel's own category when it came from the search
+  (round at the ends), and show its name, Play/Pause pauses. Home stops the channel: no small
+  window on TVs. A ring marks the channel row and category the
   remote is on, and every other button has a stronger focus shade; touch screens show neither.
   A favourite is the star at the end of the row (Right, then OK).
 - **Player:** Media3 ExoPlayer 1.9 (MPEG-TS and HLS): the device's video decoders (software ones

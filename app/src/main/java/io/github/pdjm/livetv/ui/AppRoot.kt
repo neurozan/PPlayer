@@ -47,7 +47,8 @@ fun AppRoot(appViewModel: AppViewModel, playback: PlaybackController, onExit: ()
     // surface, VideoLayer, for both and for the small window). What plays is decided by the
     // PlaybackController; AppViewModel tells it which screen is shown.
     val watching = playing != null && (activeScreen == Screen.Home || activeScreen == Screen.Player)
-    val tablet = rememberIsTv() || LocalConfiguration.current.smallestScreenWidthDp >= TABLET_DP
+    val tv = rememberIsTv()
+    val tablet = tv || LocalConfiguration.current.smallestScreenWidthDp >= TABLET_DP
     val settings: SettingsViewModel = viewModel()
     val options by settings.values.collectAsStateWithLifecycle()
 
@@ -70,8 +71,9 @@ fun AppRoot(appViewModel: AppViewModel, playback: PlaybackController, onExit: ()
     val video by remember(fullScreen, windowSize) {
         derivedStateOf { if (fullScreen) centred16by9(windowSize) else slot.bounds?.toAndroidRect() }
     }
-    // Leaving the app while a channel plays (opened, not still opening): it goes on in a small window
-    val inWindow = rememberPictureInPicture(allowed = playingNow && playerState.loaded, video = video)
+    // Leaving the app while a channel plays (opened, not still opening): it goes on in a small window.
+    // Not on TVs: there the window is only moved or closed through system menus, so Home stops the channel.
+    val inWindow = rememberPictureInPicture(allowed = !tv && playingNow && playerState.loaded, video = video)
     ScreenOrientation(
         fullScreen = fullScreen, tablet = tablet,
         followTurns = watching && !inWindow, onTurned = appViewModel::fullScreen,
