@@ -74,20 +74,22 @@ fun PlayerScreen(app: AppViewModel, playback: PlaybackController, home: HomeView
         lastInteraction++
     }
 
-    // The remote (TV): OK goes into the controls; a channel change shows them and stays on the picture,
-    // so the next press changes channel again. Touch screens focus nothing.
+    // The remote (TV): only OK takes the focus into the controls, and it is back on the picture when they
+    // hide, so up and down change channel there. Touch screens focus nothing.
     val keys = LocalInputModeManager.current.inputMode == InputMode.Keyboard
     val screenFocus = remember { FocusRequester() }
     val controlsFocus = remember { FocusRequester() }
     val retryFocus = remember { FocusRequester() }
     var screenFocused by remember { mutableStateOf(false) }
-    var intoControls by remember { mutableStateOf(true) }
+    var intoControls by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     // The next or previous channel of the list on the main screen (or of the channel's category)
     fun zap(step: Int) {
         scope.launch {
-            val next = home.nextChannel(channel, step) ?: return@launch
+            // The channel chosen now, not the one drawn: quick presses follow each other
+            val current = playback.chosen.value ?: return@launch
+            val next = home.nextChannel(current, step) ?: return@launch
             playback.choose(next)
             intoControls = false
             showControls()
@@ -96,6 +98,8 @@ fun PlayerScreen(app: AppViewModel, playback: PlaybackController, home: HomeView
 
     fun onKey(event: KeyEvent): Boolean {
         if (event.type != KeyEventType.KeyDown) return false
+        // Moving between the buttons keeps them shown
+        if (overlay == PlayerOverlay.CONTROLS) lastInteraction++
         when (event.key) {
             Key.ChannelUp -> zap(1)
             Key.ChannelDown -> zap(-1)
@@ -118,6 +122,7 @@ fun PlayerScreen(app: AppViewModel, playback: PlaybackController, home: HomeView
     // Not while paused ("Go live" stays in reach); a panel open is not the controls
     HideControlsLater(overlay == PlayerOverlay.CONTROLS, lastInteraction, hold = session.error != null || state.paused) {
         overlay = PlayerOverlay.HIDDEN
+        intoControls = false
     }
     LaunchedEffect(state.tracks) {
         if (overlay == PlayerOverlay.TRACKS && !hasTrackChoice(state.tracks)) showControls()
