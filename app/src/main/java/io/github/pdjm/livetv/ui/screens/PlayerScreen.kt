@@ -27,6 +27,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -35,11 +46,11 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pdjm.livetv.player.LivePlayer
+import io.github.pdjm.livetv.player.PlaybackController
 import io.github.pdjm.livetv.ui.AppViewModel
 import io.github.pdjm.livetv.ui.HomeViewModel
-import io.github.pdjm.livetv.player.PlaybackController
-import io.github.pdjm.livetv.ui.heading
 import io.github.pdjm.livetv.ui.description
+import io.github.pdjm.livetv.ui.heading
 import kotlinx.coroutines.delay
 
 private enum class PlayerOverlay { HIDDEN, CONTROLS, TRACKS, MORE, INFO }
@@ -59,6 +70,41 @@ fun PlayerScreen(app: AppViewModel, playback: PlaybackController, home: HomeView
     fun showControls() {
         overlay = PlayerOverlay.CONTROLS
         lastInteraction++
+    }
+
+    // The remote (TV): OK goes into the controls; a channel change shows them and stays on the picture,
+    // so the next press changes channel again. Touch screens focus nothing.
+    val keys = LocalInputModeManager.current.inputMode == InputMode.Keyboard
+    val screenFocus = remember { FocusRequester() }
+    val controlsFocus = remember { FocusRequester() }
+    val retryFocus = remember { FocusRequester() }
+    var screenFocused by remember { mutableStateOf(false) }
+    var intoControls by remember { mutableStateOf(true) }
+    val channels by home.channels.collectAsStateWithLifecycle()
+
+    // The next or previous channel of the list on the main screen, round at its ends
+    fun zap(step: Int) {
+        val at = channels.indexOfFirst { it.id == channel.id }
+        if (at < 0) return
+        playback.choose(channels[(at + step).mod(channels.size)])
+        intoControls = false
+        showControls()
+    }
+
+    fun onKey(event: KeyEvent): Boolean {
+        if (event.type != KeyEventType.KeyDown) return false
+        when (event.key) {
+            Key.ChannelUp -> zap(1)
+            Key.ChannelDown -> zap(-1)
+            // Up and down on the picture; in the controls they move between the buttons
+            Key.DirectionUp -> if (screenFocused) zap(1) else return false
+            Key.DirectionDown -> if (screenFocused) zap(-1) else return false
+            Key.MediaPlayPause -> { playback.togglePause(); showControls() }
+            Key.MediaPlay -> { if (state.paused) playback.togglePause(); showControls() }
+            Key.MediaPause -> { if (!state.paused) playback.togglePause(); showControls() }
+            else -> return false
+        }
+        return true
     }
 
     // Read only while the banner can be seen: with the controls hidden nothing queries the guide
@@ -93,13 +139,32 @@ fun PlayerScreen(app: AppViewModel, playback: PlaybackController, home: HomeView
         }
     }
 
+    val controlsVisible = overlay != PlayerOverlay.HIDDEN && session.error == null
+    LaunchedEffect(controlsVisible, intoControls, session.error != null, keys) {
+        runCatching {
+            when {
+                session.error != null && keys -> retryFocus.requestFocus()
+                controlsVisible && intoControls && keys -> controlsFocus.requestFocus()
+                else -> screenFocus.requestFocus()
+            }
+        }
+    }
+
     // Only for watching: channels are chosen on the main screen.
     // No background: the picture is drawn beneath, over the whole window (VideoLayer)
     Box(
         Modifier
             .fillMaxSize()
+            .focusRequester(screenFocus)
+            .onFocusChanged { screenFocused = it.isFocused }
+            .onKeyEvent { onKey(it) }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                if (overlay == PlayerOverlay.CONTROLS) overlay = PlayerOverlay.HIDDEN else showControls()
+                when {
+                    // The remote's OK on the picture: into the controls (shown if they were not)
+                    keys -> { intoControls = true; showControls() }
+                    overlay == PlayerOverlay.CONTROLS -> overlay = PlayerOverlay.HIDDEN
+                    else -> showControls()
+                }
             },
     ) {
         // Not while paused: the stream is closed on purpose then
@@ -107,7 +172,6 @@ fun PlayerScreen(app: AppViewModel, playback: PlaybackController, home: HomeView
             CircularProgressIndicator(Modifier.align(Alignment.Center).size(48.dp))
         }
 
-        val controlsVisible = overlay != PlayerOverlay.HIDDEN && session.error == null
         // nowNext is only read with the controls shown and no error
         AnimatedVisibility(
             visible = nowNext?.now != null || nowNext?.next != null,
@@ -149,6 +213,7 @@ fun PlayerScreen(app: AppViewModel, playback: PlaybackController, home: HomeView
                     showControls()
                 },
                 onInfo = { overlay = PlayerOverlay.INFO },
+                focus = controlsFocus,
             )
         }
 
@@ -159,6 +224,7 @@ fun PlayerScreen(app: AppViewModel, playback: PlaybackController, home: HomeView
                 retrying = session.retrying,
                 onRetry = playback::retryNow,
                 onClose = app::stopWatching,
+                retryFocus = retryFocus,
             )
         }
     }

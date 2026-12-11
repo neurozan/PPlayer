@@ -45,6 +45,7 @@ import io.github.pdjm.livetv.ui.HomeViewModel
 import io.github.pdjm.livetv.ui.NowNext
 import io.github.pdjm.livetv.ui.components.AppIcons
 import io.github.pdjm.livetv.ui.components.ChannelLogo
+import io.github.pdjm.livetv.ui.components.focusRing
 import io.github.pdjm.livetv.ui.components.EmptyState
 import io.github.pdjm.livetv.ui.components.ProgrammeBar
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -146,7 +147,7 @@ private fun ChannelRow(channel: ChannelEntity, favorite: Boolean, playing: Boole
             }
         },
         colors = ListItemDefaults.colors(containerColor = if (playing) colors.secondaryContainer else Color.Transparent),
-        modifier = Modifier.clickable(onClick = onPlay),
+        modifier = Modifier.focusRing().clickable(onClick = onPlay),
     )
 }
 

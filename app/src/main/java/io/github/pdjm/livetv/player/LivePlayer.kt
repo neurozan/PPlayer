@@ -61,6 +61,8 @@ class LivePlayer(context: Context) {
         val resize: ResizeMode = ResizeMode.FIT,
         /** Width / height of the picture (0: not known yet); the surface takes this shape */
         val videoAspect: Float = 0f,
+        /** Frames per second, stated by the stream or measured (null: not known yet) */
+        val frameRate: Float? = null,
     ) {
         /** Opening or buffering, not paused: the spinner's case */
         val waiting: Boolean get() = active && !paused && (!loaded || buffering)
@@ -119,6 +121,7 @@ class LivePlayer(context: Context) {
     /** Tracks offered by the menu, by their [Track.id] */
     private var trackRefs = emptyMap<Int, Pair<TrackGroup, Int>>()
     private var videoDecoder: String? = null
+    private val frameRateMeter = FrameRateMeter()
 
     // ---- Commands ---------------------------------------------------------------------
 
@@ -128,6 +131,7 @@ class LivePlayer(context: Context) {
         generation++
         _state.value = freshState(active = true)
         videoDecoder = null
+        frameRateMeter.reset()
         val player = player(hardwareDecoding)
         // Chosen again for each channel: the menu's choice applies to this stream only
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
@@ -203,7 +207,7 @@ class LivePlayer(context: Context) {
             videoCodec = video?.let(::codecName),
             width = video?.width?.known(),
             height = video?.height?.known(),
-            fps = video?.frameRate?.takeIf { it > 0f }?.toDouble(),
+            fps = (video?.frameRate?.takeIf { it > 0f } ?: _state.value.frameRate)?.toDouble(),
             hardwareDecoder = videoDecoder?.takeIf(::isHardware),
             videoBitrate = video?.bitrate?.known()?.toDouble(),
             audioCodec = audio?.let(::codecName),
@@ -284,6 +288,15 @@ class LivePlayer(context: Context) {
             .setHandleAudioBecomingNoisy(true)
             .build()
             .also { player ->
+                // The screen is not asked for the video's rate: Android 14 TVs with QMS switched it on
+                // every channel and the picture froze (Tiviate's reports). The setting does it instead.
+                player.videoChangeFrameRateStrategy = C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF
+                player.setVideoFrameMetadataListener { presentationTimeUs, _, format, _ ->
+                    val fps = format.frameRate.takeIf { it > 0f } ?: frameRateMeter.onFrame(presentationTimeUs)
+                    if (fps != null && _state.value.active && _state.value.frameRate != fps) {
+                        _state.update { it.copy(frameRate = fps) }
+                    }
+                }
                 player.volume = if (_state.value.muted) 0f else 1f
                 holder?.let(player::setVideoSurfaceHolder)
                 player.addListener(Events(player))

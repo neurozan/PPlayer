@@ -64,6 +64,7 @@ import io.github.pdjm.livetv.ui.HomeViewModel
 import io.github.pdjm.livetv.ui.SettingsViewModel
 import io.github.pdjm.livetv.ui.components.AppIcons
 import io.github.pdjm.livetv.ui.message
+import io.github.pdjm.livetv.ui.rememberIsTv
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.text.DateFormat
 import java.text.NumberFormat
@@ -360,7 +361,7 @@ private fun BigStat(value: Int, label: Int) {
     }
 }
 
-/** Playback: stream format and hardware decoding, both applied from the next opening of a channel. */
+/** Playback: stream format and hardware decoding (from the next channel opened); on TVs, the refresh rate. */
 @Composable
 internal fun PlaybackSection(settings: SettingsViewModel) {
     val values by settings.values.collectAsStateWithLifecycle()
@@ -376,6 +377,15 @@ internal fun PlaybackSection(settings: SettingsViewModel) {
             values.hardwareDecoding,
             settings::setHardwareDecoding,
         )
+        // Phones and tablets have no 50 Hz modes to switch to
+        if (rememberIsTv()) {
+            ToggleOption(
+                stringResource(R.string.settings_match_frame_rate),
+                stringResource(R.string.settings_match_frame_rate_desc),
+                values.matchFrameRate,
+                settings::setMatchFrameRate,
+            )
+        }
     }
 }
 

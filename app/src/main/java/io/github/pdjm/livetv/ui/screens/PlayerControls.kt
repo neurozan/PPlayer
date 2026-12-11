@@ -14,8 +14,8 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -37,12 +38,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.pdjm.livetv.R
 import io.github.pdjm.livetv.player.LivePlayer
 import io.github.pdjm.livetv.player.Track
@@ -51,13 +55,13 @@ import io.github.pdjm.livetv.ui.components.AppIcons
 import io.github.pdjm.livetv.ui.components.Edge
 import io.github.pdjm.livetv.ui.components.ProgrammeBar
 import io.github.pdjm.livetv.ui.components.edgeLine
+import io.github.pdjm.livetv.ui.components.focusRing
 import io.github.pdjm.livetv.ui.components.formatTime
 import io.github.pdjm.livetv.ui.components.timeRange
 import io.github.pdjm.livetv.ui.theme.AppColors
+import java.util.Locale
 import kotlin.math.roundToLong
 import kotlinx.coroutines.delay
-import java.util.Locale
-import androidx.compose.ui.unit.sp
 
 // ---- PlayerControls ---------------------------------------------------------------------------
 
@@ -81,6 +85,8 @@ internal fun PlayerControls(
     onMore: () -> Unit,
     onResize: () -> Unit,
     onInfo: () -> Unit,
+    /** Where the remote starts in the controls: pause */
+    focus: FocusRequester,
 ) {
     val padX = 20.dp
     val padY = 16.dp
@@ -122,7 +128,7 @@ internal fun PlayerControls(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                FilledTonalIconButton(onClick = onClose) { Icon(AppIcons.FullScreenExit, closeLabel, Modifier.size(22.dp)) }
+                FilledTonalIconButton(onClick = onClose, modifier = Modifier.focusRing(CircleShape)) { Icon(AppIcons.FullScreenExit, closeLabel, Modifier.size(22.dp)) }
             }
 
             Row(
@@ -134,7 +140,12 @@ internal fun PlayerControls(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PlayerButton(if (paused) AppIcons.Play else AppIcons.Pause, stringResource(if (paused) R.string.player_play else R.string.player_pause), onPause)
+                    PlayerButton(
+                        if (paused) AppIcons.Play else AppIcons.Pause,
+                        stringResource(if (paused) R.string.player_play else R.string.player_pause),
+                        onPause,
+                        modifier = Modifier.focusRequester(focus),
+                    )
                     PlayerButton(if (muted) AppIcons.VolumeMute else AppIcons.VolumeHigh, stringResource(if (muted) R.string.player_unmute else R.string.player_mute), onMute)
                 }
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
@@ -243,9 +254,10 @@ internal fun hasTrackChoice(tracks: List<Track>): Boolean =
     tracks.count { it.type == Track.Type.AUDIO } > 1 || tracks.any { it.type == Track.Type.SUBTITLE }
 
 @Composable
-private fun PlayerButton(icon: ImageVector, label: String, onClick: () -> Unit, active: Boolean = false) {
+private fun PlayerButton(icon: ImageVector, label: String, onClick: () -> Unit, active: Boolean = false, modifier: Modifier = Modifier) {
     IconButton(
         onClick = onClick,
+        modifier = modifier.focusRing(CircleShape),
         colors = IconButtonDefaults.iconButtonColors(
             containerColor = if (active) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
             contentColor = Color.White,

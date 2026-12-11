@@ -1,9 +1,14 @@
 package io.github.pdjm.livetv.ui.theme
 
+import androidx.compose.material.ripple.RippleAlpha
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RippleConfiguration
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -81,7 +86,17 @@ private val typography = Typography().run {
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LiveTvTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = scheme, typography = typography, content = content)
+    MaterialTheme(colorScheme = scheme, typography = typography) {
+        // What the remote is on stands out from across the room (Material's focus shade is faint).
+        // A touched screen focuses nothing, so phones look the same.
+        CompositionLocalProvider(LocalRippleConfiguration provides FocusRipple, content = content)
+    }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+private val FocusRipple = RippleConfiguration(
+    rippleAlpha = RippleAlpha(draggedAlpha = 0.16f, focusedAlpha = 0.28f, hoveredAlpha = 0.08f, pressedAlpha = 0.10f),
+)

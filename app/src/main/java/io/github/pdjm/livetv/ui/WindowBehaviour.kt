@@ -1,6 +1,8 @@
 package io.github.pdjm.livetv.ui
 
 import android.app.PictureInPictureParams
+import android.app.UiModeManager
+import android.content.Context
 import android.content.res.Configuration
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
@@ -31,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -157,3 +160,14 @@ internal fun KeepScreenOn(on: Boolean) {
 
 /** Smallest width from which the device counts as a tablet (no fixed orientation). */
 internal const val TABLET_DP = 600
+
+/** An Android TV or Google TV: the remote, no turning; laid out like a tablet held sideways. */
+@Composable
+internal fun rememberIsTv(): Boolean {
+    val context = LocalContext.current
+    return remember(context) {
+        val ui = context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
+        ui?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
+            context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+    }
+}

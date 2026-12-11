@@ -20,13 +20,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import io.github.pdjm.livetv.R
-import io.github.pdjm.livetv.ui.theme.AppColors
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.pdjm.livetv.R
+import io.github.pdjm.livetv.ui.theme.AppColors
 
 /** Failure card over the picture: what happened, whether it tries again, close or try now. */
 @Composable
@@ -38,6 +40,8 @@ internal fun PlaybackErrorOverlay(
     onClose: () -> Unit,
     /** In the picture above the list: the heading and the buttons only */
     compact: Boolean = false,
+    /** The remote starts on "Try now" */
+    retryFocus: FocusRequester? = null,
 ) {
     Box(Modifier.fillMaxSize().background(AppColors.PlayerScrim).padding((if (compact) 8 else 16).dp), contentAlignment = Alignment.Center) {
         val shape = RoundedCornerShape(12.dp)
@@ -67,7 +71,9 @@ internal fun PlaybackErrorOverlay(
             Spacer(Modifier.height((if (compact) 8 else 16).dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onClose) { Text(stringResource(R.string.player_close)) }
-                Button(onClick = onRetry) { Text(stringResource(R.string.play_retry_now)) }
+                Button(onClick = onRetry, modifier = retryFocus?.let { Modifier.focusRequester(it) } ?: Modifier) {
+                    Text(stringResource(R.string.play_retry_now))
+                }
             }
         }
     }

@@ -46,6 +46,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     /** Applies from the next opening of a channel. */
     fun setHardwareDecoding(on: Boolean) = settings.setHardwareDecoding(on)
+    fun setMatchFrameRate(on: Boolean) = settings.setMatchFrameRate(on)
 
     /**
      * Only a change of the address in use matters: the previous guide is erased at once and the

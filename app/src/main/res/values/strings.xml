@@ -120,6 +120,8 @@
         <item quantity="other">categories</item>
     </plurals>
     <string name="settings_hardware_decoding">Hardware decoding</string>
+    <string name="settings_match_frame_rate">Match the frame rate</string>
+    <string name="settings_match_frame_rate_desc">The TV switches its refresh rate to the channel\'s (50 Hz for most European channels), for smooth movement. The screen may go black for a moment when the rate changes.</string>
     <string name="settings_hardware_decoding_desc">Faster and easier on the battery. Turn it off if a channel shows a broken picture (green bars, blocks); applies from the next channel opened.</string>
     <string name="player_info">Stream information</string>
     <string name="info_video">Video</string>

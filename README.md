@@ -1,6 +1,6 @@
 # Live TV
 
-Live TV player for Android phones and tablets. It plays live channels from an Xtream Codes
+Live TV player for Android phones, tablets and TVs (Android TV, Google TV). It plays live channels from an Xtream Codes
 account. Optional XMLTV data shows the current and next programme. It ships without channels or
 subscriptions.
 
@@ -18,6 +18,12 @@ subscriptions.
   screen. Leaving the app while a channel plays keeps it in a
   picture-in-picture window (with a spinner while it reconnects, or a short notice when it
   fails); closing the window stops it.
+- **TV:** on the TV home screen (banner), laid out like a tablet held sideways, never turned. With
+  the remote: OK on the picture above the list opens the full screen; there, OK goes into the
+  controls, Up/Down and CH+/CH− change to the next or previous channel of the list (round at its
+  ends) and show its name, Play/Pause pauses. A ring marks the channel row and category the
+  remote is on, and every other button has a stronger focus shade; touch screens show neither.
+  A favourite is the star at the end of the row (Right, then OK).
 - **Player:** Media3 ExoPlayer 1.9 (MPEG-TS and HLS): the device's video decoders (software ones
   when hardware decoding is off), FFmpeg for the audio the device cannot decode, audio and
   subtitle tracks, Fit or Fill (kept between launches), stream information. One player and one video
@@ -29,6 +35,11 @@ subscriptions.
   within 40 s) counts as a failure; a failed stream is tried again every 15 s, up to 4 times in a
   row (the count starts again once playback advances). The playback position is watched, not
   the video frames: a still picture over moving sound is not detected.
+  The screen is never asked for the video's refresh rate by Media3 (on Android 14 TVs with QMS
+  that switched it on every channel and froze the picture). On TVs, "Match the frame rate"
+  (off by default) switches the display mode to one whose refresh rate is a whole multiple of the
+  channel's frame rate (50 Hz for 25 fps), at the same resolution; MPEG-TS streams rarely state
+  it, so it is measured from the frames' times.
   Leaving the app closes the stream; back on screen it opens again. The stream format (MPEG-TS
   by default, or HLS) is the one chosen in the settings. "Previous channel" switches between the
   last two channels chosen. The settings and the setup close the stream; back from the settings,
@@ -62,7 +73,8 @@ Under `app/src/main/java/io/github/pdjm/livetv/`:
   aside, retries and the watchdog. It lives as long as the app.
 - `ui/`: `AppViewModel` (screens, account setup, erase), `HomeViewModel` (categories, favourites,
   search, guide rows), `SettingsViewModel` (the settings screens), `AppRoot` (which screen),
-  `WindowBehaviour` (orientation, screen on, picture-in-picture), `VideoLayer` (the one video
+  `WindowBehaviour` (orientation, screen on, picture-in-picture, TV), `RefreshRate` (display
+  mode for the frame rate), `VideoLayer` (the one video
   surface, beneath the screens) and the screens.
 
 ## Build
@@ -75,7 +87,7 @@ Requirements: JDK 17 and the Android SDK (API 37). Then:
 ```
 
 GitHub Actions runs the tests and a debug build. Pushes and manual runs on `main` build a
-signed APK (64-bit ARM) as the `live-tv-apk` artifact when the signing secrets
+signed APK (ARM, 64 and 32 bits: many TV boxes run 32-bit apps) as the `live-tv-apk` artifact when the signing secrets
 are configured; without them no APK is published.
 
 UI names describe their role: `AppColors`, `AppIcons`, and `*Screen` destinations. Sizes are in dp and sp. The theme defines one font family; the app root paints the main background.

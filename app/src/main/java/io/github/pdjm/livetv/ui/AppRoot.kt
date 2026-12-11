@@ -47,7 +47,9 @@ fun AppRoot(appViewModel: AppViewModel, playback: PlaybackController, onExit: ()
     // surface, VideoLayer, for both and for the small window). What plays is decided by the
     // PlaybackController; AppViewModel tells it which screen is shown.
     val watching = playing != null && (activeScreen == Screen.Home || activeScreen == Screen.Player)
-    val tablet = LocalConfiguration.current.smallestScreenWidthDp >= TABLET_DP
+    val tablet = rememberIsTv() || LocalConfiguration.current.smallestScreenWidthDp >= TABLET_DP
+    val settings: SettingsViewModel = viewModel()
+    val options by settings.values.collectAsStateWithLifecycle()
 
     BackHandler {
         if (!appViewModel.back()) onExit()
@@ -58,6 +60,8 @@ fun AppRoot(appViewModel: AppViewModel, playback: PlaybackController, onExit: ()
     val session by playback.ui.collectAsStateWithLifecycle()
     val playingNow = watching && playerState.active && !playerState.paused && session.error == null
     KeepScreenOn(playingNow)
+    // TVs, with the setting: the refresh rate of the channel on screen (kept in the settings)
+    MatchRefreshRate(options.matchFrameRate, playerState.frameRate.takeIf { watching })
     // One video surface beneath the screens, never replaced while the channel is on screen
     val slot = remember { VideoSlot() }
     // Where the picture is, for the small window's animation: the preview, or the full screen

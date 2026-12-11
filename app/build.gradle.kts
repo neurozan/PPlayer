@@ -17,8 +17,8 @@ android {
         versionCode = run
         versionName = "0.1.$run"
 
-        // 64-bit ARM only (recent phones and tablets): the FFmpeg decoder for one processor
-        ndk { abiFilters += "arm64-v8a" }
+        // ARM, 64 and 32 bits: phones are 64-bit, most TV boxes still run 32-bit apps
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     // One fixed key for every release build: Android updates an app only with an APK signed by

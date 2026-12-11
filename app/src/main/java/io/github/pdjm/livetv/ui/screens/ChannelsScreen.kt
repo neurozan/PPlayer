@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -57,6 +58,7 @@ import io.github.pdjm.livetv.data.CategoryKey
 import io.github.pdjm.livetv.ui.HomeViewModel
 import io.github.pdjm.livetv.ui.components.AppIcons
 import io.github.pdjm.livetv.ui.components.ChannelLogo
+import io.github.pdjm.livetv.ui.components.focusRing
 import io.github.pdjm.livetv.ui.components.EmptyState
 import io.github.pdjm.livetv.ui.components.SearchField
 
@@ -300,6 +302,7 @@ private fun CategoryRow(
         label = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         selected = active,
         onClick = onClick,
+        modifier = Modifier.focusRing(RoundedCornerShape(50)),
         badge = if (onTogglePin == null) null else {
             {
                 IconButton(onClick = onTogglePin) {

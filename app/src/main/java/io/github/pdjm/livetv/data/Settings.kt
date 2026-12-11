@@ -21,6 +21,8 @@ class Settings(context: Context) {
         val guideShiftMinutes: Int,
         /** The device's video decoder; off: software decoding (broken picture on some channels) */
         val hardwareDecoding: Boolean,
+        /** TVs: the refresh rate follows the channel's frame rate (50 Hz for 25 fps); off by default */
+        val matchFrameRate: Boolean,
         /** When the channels were last loaded (0: never) */
         val lastRefreshAt: Long,
         /** When the guide was last downloaded (0: never, or another source) */
@@ -45,6 +47,7 @@ class Settings(context: Context) {
         streamFormat = runCatching { StreamFormat.valueOf(prefs.getString(STREAM_FORMAT, "TS")!!) }.getOrDefault(StreamFormat.TS),
         guideShiftMinutes = prefs.getInt(GUIDE_SHIFT, 0),
         hardwareDecoding = prefs.getBoolean(HARDWARE_DECODING, true),
+        matchFrameRate = prefs.getBoolean(MATCH_FRAME_RATE, false),
         lastRefreshAt = prefs.getLong(LAST_REFRESH, 0L),
         lastGuideSyncAt = prefs.getLong(LAST_GUIDE_SYNC, 0L),
     )
@@ -65,6 +68,7 @@ class Settings(context: Context) {
     fun setStreamFormat(value: StreamFormat) = edit { putString(STREAM_FORMAT, value.name) }
     fun setGuideShiftMinutes(value: Int) = edit { putInt(GUIDE_SHIFT, value.coerceIn(-MAX_SHIFT_MINUTES, MAX_SHIFT_MINUTES)) }
     fun setHardwareDecoding(value: Boolean) = edit { putBoolean(HARDWARE_DECODING, value) }
+    fun setMatchFrameRate(value: Boolean) = edit { putBoolean(MATCH_FRAME_RATE, value) }
 
     var lastRefreshAt: Long
         get() = _values.value.lastRefreshAt
@@ -137,5 +141,6 @@ class Settings(context: Context) {
         private const val SUB_LANG = "sub_lang"
         private const val GUIDE_SHIFT = "guide_shift"
         private const val HARDWARE_DECODING = "hardware_decoding"
+        private const val MATCH_FRAME_RATE = "match_frame_rate"
     }
 }

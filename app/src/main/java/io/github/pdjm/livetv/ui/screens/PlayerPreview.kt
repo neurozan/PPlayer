@@ -36,6 +36,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,19 +45,20 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pdjm.livetv.R
 import io.github.pdjm.livetv.data.db.ChannelEntity
+import io.github.pdjm.livetv.player.PlaybackController
 import io.github.pdjm.livetv.ui.AppViewModel
 import io.github.pdjm.livetv.ui.HomeViewModel
-import io.github.pdjm.livetv.ui.NowNext
 import io.github.pdjm.livetv.ui.LocalVideoSlot
-import io.github.pdjm.livetv.ui.videoSlot
-import io.github.pdjm.livetv.player.PlaybackController
+import io.github.pdjm.livetv.ui.NowNext
 import io.github.pdjm.livetv.ui.components.AppIcons
 import io.github.pdjm.livetv.ui.components.ChannelLogo
 import io.github.pdjm.livetv.ui.components.ProgrammeBar
+import io.github.pdjm.livetv.ui.components.focusRing
 import io.github.pdjm.livetv.ui.components.timeRange
+import io.github.pdjm.livetv.ui.description
 import io.github.pdjm.livetv.ui.heading
 import io.github.pdjm.livetv.ui.theme.AppColors
-import io.github.pdjm.livetv.ui.description
+import io.github.pdjm.livetv.ui.videoSlot
 
 /**
  * The channel playing, above the list: pause, sound, previous channel and full screen.
@@ -76,13 +79,20 @@ fun PlayerPreview(app: AppViewModel, playback: PlaybackController, modifier: Mod
     }
 
     HideControlsLater(controls, touched, hold = session.error != null || state.paused) { controls = false }
+    // The remote (TV): OK on the picture opens the full screen, where its controls are
+    val keys = LocalInputModeManager.current.inputMode == InputMode.Keyboard
 
     // The picture itself is drawn beneath, at this place (VideoLayer)
     Box(
         modifier
             .videoSlot(LocalVideoSlot.current)
+            .focusRing(RoundedCornerShape(4.dp))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                if (controls) controls = false else showControls()
+                when {
+                    keys -> app.fullScreen(true)
+                    controls -> controls = false
+                    else -> showControls()
+                }
             },
     ) {
         if (state.waiting && session.error == null) {

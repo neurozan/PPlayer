@@ -123,6 +123,8 @@
         <item quantity="other">categorias</item>
     </plurals>
     <string name="settings_hardware_decoding">Descodificação por hardware</string>
+    <string name="settings_match_frame_rate">Acertar a taxa de imagem</string>
+    <string name="settings_match_frame_rate_desc">A TV muda a taxa de atualização para a do canal (50 Hz na maioria dos canais europeus), para movimentos suaves. O ecrã pode ficar preto por um momento quando a taxa muda.</string>
     <string name="settings_hardware_decoding_desc">Mais rápida e poupa bateria. Desligue-a se um canal mostrar a imagem estragada (barras verdes, blocos); aplica-se a partir do próximo canal aberto.</string>
     <string name="player_info">Informação técnica</string>
     <string name="info_video">Vídeo</string>
