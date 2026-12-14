@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "a18b2ec3fe3221f788658df0f65049f7",
+    "identityHash": "5fb14c6fe5b9f3d19e2bc5e4a72f6057",
     "entities": [
       {
         "tableName": "channels",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `name` TEXT NOT NULL, `logo` TEXT, `categoryId` TEXT NOT NULL, `epgId` TEXT, `guideId` TEXT, `position` INTEGER NOT NULL, `searchName` TEXT NOT NULL, `number` INTEGER, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `name` TEXT NOT NULL, `logo` TEXT, `categoryId` TEXT NOT NULL, `epgId` TEXT, `guideId` TEXT, `position` INTEGER NOT NULL, `searchName` TEXT NOT NULL, `number` INTEGER, `guideLogo` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -57,6 +57,11 @@
             "fieldPath": "number",
             "columnName": "number",
             "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "guideLogo",
+            "columnName": "guideLogo",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -207,7 +212,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a18b2ec3fe3221f788658df0f65049f7')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '5fb14c6fe5b9f3d19e2bc5e4a72f6057')"
     ]
   }
 }
