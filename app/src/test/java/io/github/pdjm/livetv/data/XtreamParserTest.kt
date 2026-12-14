@@ -87,4 +87,10 @@ class XtreamParserTest {
         val channels = XtreamParser.readLiveStreams(StringReader("""[{"name":"x","stream_id":1,"category_id":"1"},{"name":"y","stream_id":2,"category_id":"9"}]"""))
         assertEquals(listOf("1", "9"), XtreamClient.withMissingCategories(cats, channels).map { it.id })
     }
+
+    @Test
+    fun `title rows are not channels`() {
+        val json = """[{"name":"##### VODAFONE ᴴᴰ #####","stream_id":1},{"name":"VO: RTP 1 #1","stream_id":2},{"name":"#### TV","stream_id":3}]"""
+        assertEquals(listOf("VO: RTP 1 #1", "#### TV"), XtreamParser.readLiveStreams(StringReader(json)).map { it.name })
+    }
 }

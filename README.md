@@ -4,7 +4,8 @@ Live TV player for Android phones, tablets and TVs (Android TV, Google TV). It p
 account. Optional XMLTV data shows the current and next programme. It ships without channels or
 subscriptions.
 
-- **Source:** Xtream account (server, username and password). Only live channels are used.
+- **Source:** Xtream account (server, username and password). Only live channels are used;
+  title rows some panels put at the top of a category (`##### NAME #####`) are left out.
   Editing the source, an empty password keeps the current one when the server and username stay
   the same.
 - **Screen:** on phones, the category picker, search and settings at the top; under them the

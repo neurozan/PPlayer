@@ -15,6 +15,8 @@ import java.io.Reader
  * never as a whole document, so large accounts stay cheap in memory.
  */
 object XtreamParser {
+    private val TITLE_ROW = Regex("""#{3,}.*#{3,}""")
+
     /**
      * [expiresAt]: end of the subscription in epoch seconds, null when unlimited or not given.
      */
@@ -75,6 +77,8 @@ object XtreamParser {
             // A nameless entry is dropped before it claims its stream id
             val name = fields["name"]?.trim().orEmpty()
             if (name.isEmpty()) return@forEachObject
+            // A title row at the top of a category (`##### VODAFONE #####`) is not a channel
+            if (TITLE_ROW.matches(name)) return@forEachObject
             if (!seen.add(id)) return@forEachObject
             result += ChannelEntity(
                 id = id,
