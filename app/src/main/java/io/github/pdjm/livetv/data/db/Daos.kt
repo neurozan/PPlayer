@@ -31,15 +31,15 @@ interface ChannelDao {
     @Query("SELECT id, name, epgId FROM channels")
     suspend fun matchInfo(): List<ChannelMatchInfo>
 
-    /** The paired channels and their guide channel, kept across a refresh of the same provider. */
-    @Query("SELECT id, guideId FROM channels WHERE guideId IS NOT NULL")
+    /** The paired channels, their guide channel and its logo, kept across a refresh of the same provider. */
+    @Query("SELECT id, guideId, guideLogo FROM channels WHERE guideId IS NOT NULL")
     suspend fun pairing(): List<ChannelPairing>
 
-    @Query("UPDATE channels SET guideId = NULL WHERE guideId IS NOT NULL")
-    suspend fun clearGuideIds()
+    @Query("UPDATE channels SET guideId = NULL, guideLogo = NULL WHERE guideId IS NOT NULL")
+    suspend fun clearPairing()
 
-    @Query("UPDATE channels SET guideId = :guideId WHERE id = :id")
-    suspend fun setGuideId(id: Long, guideId: String?)
+    @Query("UPDATE channels SET guideId = :guideId, guideLogo = :guideLogo WHERE id = :id")
+    suspend fun setPairing(id: Long, guideId: String, guideLogo: String?)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(channels: List<ChannelEntity>)
@@ -50,7 +50,7 @@ interface ChannelDao {
 
 data class ChannelMatchInfo(val id: Long, val name: String, val epgId: String?)
 
-data class ChannelPairing(val id: Long, val guideId: String)
+data class ChannelPairing(val id: Long, val guideId: String, val guideLogo: String?)
 
 @Dao
 interface CategoryDao {

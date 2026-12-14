@@ -10,16 +10,21 @@ import java.io.StringReader
 class XmltvParserTest {
     private data class Prog(val channel: String, val start: Long, val stop: Long, val title: String)
 
+    /** The icon of each channel offered by the last [parse]. */
+    private val icons = HashMap<String, String?>()
+
     private fun parse(
         xml: String,
         relaxed: Boolean = false,
         wanted: (String, List<String>) -> Boolean = { _, _ -> true },
     ): Pair<List<Pair<String, List<String>>>, List<Prog>> {
+        icons.clear()
         val channels = ArrayList<Pair<String, List<String>>>()
         val programmes = ArrayList<Prog>()
         XmltvParser { KXmlParser().apply { if (relaxed) setFeature("http://xmlpull.org/v1/doc/features.html#relaxed", true) } }.parse(StringReader(xml), object : XmltvParser.Handler {
-            override fun onChannel(id: String, displayNames: List<String>): Boolean {
+            override fun onChannel(id: String, displayNames: List<String>, icon: String?): Boolean {
                 channels += id to displayNames
+                icons[id] = icon
                 return wanted(id, displayNames)
             }
 
@@ -33,8 +38,8 @@ class XmltvParserTest {
     private val sample = """<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE tv SYSTEM "xmltv.dtd">
 <tv generator-info-name="test">
-  <channel id="rtp1.pt"><display-name lang="pt">RTP 1</display-name><display-name>RTP1 HD</display-name><icon src="x"/></channel>
-  <channel id="other.fr"><display-name>Other</display-name></channel>
+  <channel id="rtp1.pt"><display-name lang="pt">RTP 1</display-name><display-name>RTP1 HD</display-name><icon src=" https://logo/rtp1.png "/><icon src="https://logo/second.png"/></channel>
+  <channel id="other.fr"><display-name>Other</display-name><icon src="logo.png"/></channel>
   <programme start="20260101200000 +0000" stop="20260101210000 +0000" channel="rtp1.pt">
     <title lang="pt">Telejornal</title><title lang="en">News</title>
     <desc>Notícias &amp; mais</desc>
@@ -57,6 +62,10 @@ class XmltvParserTest {
         assertEquals(1767297600L, programmes[1].start)
         // Undeclared channel offered by id
         assertEquals("undeclared" to emptyList<String>(), channels.last())
+        // The first icon, http(s) only
+        assertEquals("https://logo/rtp1.png", icons["rtp1.pt"])
+        assertNull(icons["other.fr"])
+        assertNull(icons["undeclared"])
     }
 
     @Test

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pdjm.livetv.R
 import io.github.pdjm.livetv.data.db.ChannelEntity
+import io.github.pdjm.livetv.data.db.shownLogo
 import io.github.pdjm.livetv.player.PlaybackController
 import io.github.pdjm.livetv.ui.AppViewModel
 import io.github.pdjm.livetv.ui.HomeViewModel
@@ -169,7 +170,7 @@ fun NowPlayingStrip(channel: ChannelEntity, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ChannelLogo(channel.logo, Modifier.size(44.dp).clip(MaterialTheme.shapes.small).background(colors.surfaceContainerHigh))
+        ChannelLogo(channel.shownLogo, Modifier.size(44.dp).clip(MaterialTheme.shapes.small).background(colors.surfaceContainerHigh))
         channel.number?.let { NumberBadge(it) }
         Text(
             channel.name,
@@ -200,7 +201,7 @@ fun NowNextPanel(channel: ChannelEntity, home: HomeViewModel, modifier: Modifier
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ChannelLogo(channel.logo, Modifier.size(40.dp).clip(MaterialTheme.shapes.small).background(colors.surfaceContainerHigh))
+            ChannelLogo(channel.shownLogo, Modifier.size(40.dp).clip(MaterialTheme.shapes.small).background(colors.surfaceContainerHigh))
             channel.number?.let { NumberBadge(it) }
             Text(channel.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

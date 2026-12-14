@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pdjm.livetv.R
 import io.github.pdjm.livetv.data.db.ChannelEntity
+import io.github.pdjm.livetv.data.db.shownLogo
 import io.github.pdjm.livetv.ui.AppViewModel
 import io.github.pdjm.livetv.ui.HomeViewModel
 import io.github.pdjm.livetv.ui.NowNext
@@ -134,7 +135,7 @@ private fun ChannelRow(channel: ChannelEntity, favorite: Boolean, playing: Boole
             }
         },
         leadingContent = {
-            ChannelLogo(channel.logo, Modifier.size(48.dp).clip(MaterialTheme.shapes.small).background(colors.surfaceContainerHigh))
+            ChannelLogo(channel.shownLogo, Modifier.size(48.dp).clip(MaterialTheme.shapes.small).background(colors.surfaceContainerHigh))
         },
         trailingContent = {
             IconButton(onClick = onToggleFavorite) {

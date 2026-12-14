@@ -84,12 +84,12 @@ class ChannelRepository(
         // Before the new list appears: the list screen then opens it on its first category
         if (providerChanged) settings.lastCategoryKey = null
         db.withTransaction {
-            // Same provider: each channel keeps its guide channel (new ones are paired by the next download)
-            val pairing = if (providerChanged) emptyMap() else db.channels().pairing().associate { it.id to it.guideId }
+            // Same provider: each channel keeps its guide channel and logo (new ones are paired by the next download)
+            val pairing = if (providerChanged) emptyMap() else db.channels().pairing().associateBy { it.id }
             db.channels().deleteAll()
             db.categories().deleteAll()
             db.categories().insertAll(catalog.categories)
-            db.channels().insertAll(catalog.channels.map { c -> pairing[c.id]?.let { c.copy(guideId = it) } ?: c })
+            db.channels().insertAll(catalog.channels.map { c -> pairing[c.id]?.let { c.copy(guideId = it.guideId, guideLogo = it.guideLogo) } ?: c })
             if (providerChanged) {
                 db.prefs().clearFavorites()
                 db.prefs().clearPinned()

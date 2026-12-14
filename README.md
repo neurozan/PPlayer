@@ -51,7 +51,8 @@ subscriptions.
 - **Programme information:** one choice of source: off (default), the provider's XMLTV feed
   (Xtream `xmltv.php`) or an XMLTV address of your own (gzip accepted). A download replaces the
   stored guide only once it is complete. Changing the source erases the previous guide at once.
-  Channels are paired by guide id, then by name; a refresh keeps each channel's pairing until the
+  Channels are paired by guide id, then by name; a paired channel shows the guide's logo when the
+  guide has one (`<icon>`), else the provider's. A refresh keeps each channel's pairing until the
   guide is downloaded again, right after it. After a failed automatic download the next one waits
   an hour (the sync button does not). The hours can be corrected in whole hours (−12 to +12),
   without a new download.

@@ -83,8 +83,11 @@ class GuideRepository(
         val windowStart = now - KEEP_PAST_SECONDS - maxShift
         val windowEnd = now + KEEP_FUTURE_SECONDS + maxShift
         val read = ArrayList<ProgramEntity>()
+        // Logos of the guide channels some channel may use
+        val logos = HashMap<String, String>()
         val handler = object : XmltvParser.Handler {
-            override fun onChannel(id: String, displayNames: List<String>): Boolean = matcher.offer(id, displayNames)
+            override fun onChannel(id: String, displayNames: List<String>, icon: String?): Boolean =
+                matcher.offer(id, displayNames).also { used -> if (used && icon != null) logos[id] = icon }
 
             override fun onProgramme(channelId: String, start: Long, stop: Long, title: String) {
                 if (stop <= windowStart || start >= windowEnd) return
@@ -107,8 +110,8 @@ class GuideRepository(
         if (programmes.isEmpty()) throw LoadError.BadResponse("no programme for the channels of the list")
         db.withTransaction {
             val channels = db.channels()
-            channels.clearGuideIds()
-            for ((channelId, guideId) in pairing) channels.setGuideId(channelId, guideId)
+            channels.clearPairing()
+            for ((channelId, guideId) in pairing) channels.setPairing(channelId, guideId, logos[guideId])
             db.programs().deleteAll()
             db.programs().insertAll(programmes)
         }
@@ -117,7 +120,7 @@ class GuideRepository(
     suspend fun clear() {
         db.withTransaction {
             db.programs().deleteAll()
-            db.channels().clearGuideIds()
+            db.channels().clearPairing()
         }
     }
 

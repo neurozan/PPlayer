@@ -52,6 +52,7 @@ import io.github.pdjm.livetv.R
 import io.github.pdjm.livetv.data.Names
 import io.github.pdjm.livetv.data.db.CategoryItem
 import io.github.pdjm.livetv.data.db.ChannelEntity
+import io.github.pdjm.livetv.data.db.shownLogo
 import io.github.pdjm.livetv.data.xtream.UNCATEGORIZED_ID
 import io.github.pdjm.livetv.ui.AppViewModel
 import io.github.pdjm.livetv.data.CategoryKey
@@ -134,7 +135,7 @@ private fun ColumnScope.FavoriteOrderEditor(channels: List<ChannelEntity>, onSav
             ListItem(
                 headlineContent = { Text(channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingContent = {
-                    ChannelLogo(channel.logo, Modifier.size(40.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.surfaceContainerHigh))
+                    ChannelLogo(channel.shownLogo, Modifier.size(40.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.surfaceContainerHigh))
                 },
                 trailingContent = {
                     Row {

@@ -13,7 +13,7 @@ import java.time.format.ResolverStyle
  * but the current element.
  *
  * ```
- * <channel id="rtp1.pt"><display-name>RTP 1</display-name></channel>
+ * <channel id="rtp1.pt"><display-name>RTP 1</display-name><icon src="https://…/rtp1.png"/></channel>
  * <programme start="20260101200000 +0000" stop="20260101210000 +0000" channel="rtp1.pt">
  *   <title>Telejornal</title>
  * </programme>
@@ -22,8 +22,8 @@ import java.time.format.ResolverStyle
 class XmltvParser(private val newParser: () -> XmlPullParser) {
 
     interface Handler {
-        /** A `<channel>`; return false to skip its programmes. */
-        fun onChannel(id: String, displayNames: List<String>): Boolean
+        /** A `<channel>` and its logo (the first http(s) `<icon>`); return false to skip its programmes. */
+        fun onChannel(id: String, displayNames: List<String>, icon: String?): Boolean
 
         fun onProgramme(channelId: String, start: Long, stop: Long, title: String)
     }
@@ -58,15 +58,20 @@ class XmltvParser(private val newParser: () -> XmlPullParser) {
     private fun readChannel(parser: XmlPullParser, handler: Handler, accepted: MutableSet<String>, refused: MutableSet<String>) {
         val id = parser.getAttributeValue(null, "id")?.trim()
         val names = ArrayList<String>(2)
+        var icon: String? = null
         val depth = parser.depth
         while (!(parser.next() == XmlPullParser.END_TAG && parser.depth == depth)) {
             if (parser.eventType == XmlPullParser.END_DOCUMENT) return
-            if (parser.eventType == XmlPullParser.START_TAG && parser.name == "display-name") {
-                readText(parser).trim().takeIf { it.isNotEmpty() }?.let(names::add)
+            if (parser.eventType != XmlPullParser.START_TAG) continue
+            when (parser.name) {
+                "display-name" -> readText(parser).trim().takeIf { it.isNotEmpty() }?.let(names::add)
+                "icon" -> if (icon == null) {
+                    icon = parser.getAttributeValue(null, "src")?.trim()?.takeIf { it.startsWith("http", ignoreCase = true) }
+                }
             }
         }
         if (id.isNullOrEmpty()) return
-        if (handler.onChannel(id, names)) accepted += id else refused += id
+        if (handler.onChannel(id, names, icon)) accepted += id else refused += id
     }
 
     private fun readProgramme(parser: XmlPullParser, handler: Handler, accepted: MutableSet<String>, refused: MutableSet<String>) {
@@ -78,7 +83,7 @@ class XmltvParser(private val newParser: () -> XmlPullParser) {
         val wanted = when (channel) {
             in accepted -> true
             in refused -> false
-            else -> handler.onChannel(channel, emptyList()).also { if (it) accepted += channel else refused += channel }
+            else -> handler.onChannel(channel, emptyList(), null).also { if (it) accepted += channel else refused += channel }
         }
         var title: String? = null
         val depth = parser.depth

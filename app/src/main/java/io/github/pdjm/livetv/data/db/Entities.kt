@@ -23,7 +23,12 @@ data class ChannelEntity(
     val searchName: String,
     /** The provider's channel number, when it gives one */
     val number: Int? = null,
+    /** Logo of the guide channel it is paired with, when the guide gives one */
+    val guideLogo: String? = null,
 )
+
+/** The logo shown: the guide's for a paired channel (it names the channel), else the provider's. */
+val ChannelEntity.shownLogo: String? get() = guideLogo ?: logo
 
 @Entity(tableName = "categories")
 data class CategoryEntity(
