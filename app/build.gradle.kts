@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "io.github.pdjm.livetv"
+    namespace = "io.github.pdjm.pplayer"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "io.github.pdjm.livetv"
+        applicationId = "io.github.pdjm.pplayer"
         minSdk = 26
         targetSdk = 36
         // Each CI build installs as an update of the last: the GitHub Actions run number

@@ -67,7 +67,7 @@ redirects, http or https.
 
 ## Code
 
-Under `app/src/main/java/io/github/pdjm/livetv/`:
+Under `app/src/main/java/io/github/pdjm/pplayer/`:
 
 - `data/`: the account and its channels (`ChannelRepository`, Xtream client and parser), the guide
   (`epg/`), settings (with the account), and `SyncCoordinator` (refresh and guide downloads, one at
