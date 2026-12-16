@@ -103,9 +103,7 @@ playlist, for one): release builds turn it off; debug builds keep it.
 
 ## Licence
 
-GPL-3.0-or-later, see [LICENSE](LICENSE). This app reuses code from
-[Nyx Player](https://github.com/kunai974/nyx-player) (GPL-3.0), whose authors ask modified
-versions to use their own name and logo.
+GPL-3.0-or-later, see [LICENSE](LICENSE).
 
 Font: Inter, under the SIL Open Font License 1.1 (see [licenses](licenses)).
 

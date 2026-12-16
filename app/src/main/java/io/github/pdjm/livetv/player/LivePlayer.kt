@@ -1,6 +1,7 @@
 package io.github.pdjm.livetv.player
 
 import android.content.Context
+import android.util.Log
 import android.view.SurfaceHolder
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
@@ -127,7 +128,7 @@ class LivePlayer(context: Context) {
 
     /** Opens [url] at the live point, replacing whatever plays. */
     fun play(url: String, languages: Languages = Languages(), hardwareDecoding: Boolean = true) {
-        StreamDiagnostics.log(ID, "play ${formatOf(url)}")
+        Log.i(LOG_TAG, "play ${formatOf(url)}")
         generation++
         _state.value = freshState(active = true)
         videoDecoder = null
@@ -325,7 +326,7 @@ class LivePlayer(context: Context) {
             }
             // The provider's answer tells most: 403 (account refused or at its limit), 404 (no such channel)
             val status = (error.cause as? HttpDataSource.InvalidResponseCodeException)?.responseCode
-            StreamDiagnostics.warn(ID, "playback failed: ${error.errorCodeName}" + (status?.let { " (HTTP $it)" } ?: ""))
+            Log.w(LOG_TAG, "playback failed: ${error.errorCodeName}" + (status?.let { " (HTTP $it)" } ?: ""))
             _errors.tryEmit(generation to PlaybackErrors.fromCode(error.errorCode))
         }
 
@@ -362,7 +363,7 @@ class LivePlayer(context: Context) {
             initializationDurationMs: Long,
         ) {
             videoDecoder = decoderName
-            StreamDiagnostics.log(ID, "video decoder: $decoderName")
+            Log.i(LOG_TAG, "video decoder: $decoderName")
         }
 
         override fun onAudioDecoderInitialized(
@@ -371,7 +372,7 @@ class LivePlayer(context: Context) {
             initializedTimestampMs: Long,
             initializationDurationMs: Long,
         ) {
-            StreamDiagnostics.log(ID, "audio decoder: $decoderName")
+            Log.i(LOG_TAG, "audio decoder: $decoderName")
         }
     }
 
@@ -379,7 +380,7 @@ class LivePlayer(context: Context) {
         // A video the device cannot decode: ExoPlayer would play the sound over a black picture
         val video = tracks.groups.filter { it.type == C.TRACK_TYPE_VIDEO }
         if (video.isNotEmpty() && video.none { it.isSupported }) {
-            StreamDiagnostics.warn(ID, "no decoder for ${video.first().getTrackFormat(0).sampleMimeType}")
+            Log.w(LOG_TAG, "no decoder for ${video.first().getTrackFormat(0).sampleMimeType}")
             _errors.tryEmit(generation to PlaybackError.UNSUPPORTED_FORMAT)
         }
         val list = ArrayList<Track>()
@@ -411,7 +412,11 @@ class LivePlayer(context: Context) {
     }
 
     companion object {
-        private const val ID = "media3"
+        /**
+         * Logcat tag of why a channel does not play: format, decoders, failures with the HTTP status
+         * (`adb logcat -s LiveTvDiag`). Never an address: it holds the username and password.
+         */
+        private const val LOG_TAG = "LiveTvDiag"
         private const val TIMEOUT_MS = 30_000
 
         /** Hardware decoding off: the device's software decoders only (and FFmpeg). */

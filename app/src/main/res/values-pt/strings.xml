@@ -61,7 +61,7 @@
     <string name="categories_unpin">Desafixar</string>
     <string name="favorite_add">Adicionar aos favoritos</string>
     <string name="favorite_remove">Retirar dos favoritos</string>
-    <string name="about_text">Leitor de TV em direto para contas Xtream. Não inclui canais nem subscrições.\n\nBaseado no Nyx Player. Software livre sob a GNU GPL versão 3 ou posterior.\n\nVídeo: AndroidX Media3 (Apache 2.0) e o descodificador de áudio FFmpeg do projeto Jellyfin, sob a GNU GPL versão 3.</string>
+    <string name="about_text">Leitor de TV em direto para contas Xtream. Não inclui canais nem subscrições.\n\nSoftware livre sob a GNU GPL versão 3 ou posterior.\n\nVídeo: AndroidX Media3 (Apache 2.0) e o descodificador de áudio FFmpeg do projeto Jellyfin, sob a GNU GPL versão 3.</string>
     <string name="setup_wait">Aguarde</string>
     <string name="loading">A carregar…</string>
     <string name="channels_title">Canais</string>
