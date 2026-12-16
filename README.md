@@ -1,8 +1,8 @@
-# Live TV
+# PPlayer
 
-Live TV player for Android phones, tablets and TVs (Android TV, Google TV). It plays live channels from an Xtream Codes
-account. Optional XMLTV data shows the current and next programme. It ships without channels or
-subscriptions.
+PPlayer is a live TV player for Android phones, tablets and TVs (Android TV, Google TV). It plays
+live channels from an Xtream Codes account. Optional XMLTV data shows the current and next
+programme. It ships without channels or subscriptions.
 
 - **Source:** Xtream account (server, username and password). Only live channels are used;
   title rows some panels put at the top of a category (`##### NAME #####`) are left out.
@@ -91,13 +91,13 @@ Requirements: JDK 17 and the Android SDK (API 37). Then:
 ```
 
 GitHub Actions runs the tests and a debug build. Pushes and manual runs on `main` build a
-signed APK (ARM, 64 and 32 bits: many TV boxes run 32-bit apps) as the `live-tv-apk` artifact when the signing secrets
+signed APK (ARM, 64 and 32 bits: many TV boxes run 32-bit apps) as the `pplayer-apk` artifact when the signing secrets
 are configured; without them no APK is published.
 
 UI names describe their role: `AppColors`, `AppIcons`, and `*Screen` destinations. Sizes are in dp and sp. The theme defines one font family; the app root paints the main background.
 Keep resource names and both translations in sync.
 
-Diagnostics: `adb logcat -s LiveTvDiag` (format, decoders, failures with the HTTP status; no
+Diagnostics: `adb logcat -s PPlayerDiag` (format, decoders, failures with the HTTP status; no
 address). Media3's own log can include a stream address with the username and password (an HLS
 playlist, for one): release builds turn it off; debug builds keep it.
 

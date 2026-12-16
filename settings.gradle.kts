@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "LiveTV"
+rootProject.name = "PPlayer"
 include(":app")

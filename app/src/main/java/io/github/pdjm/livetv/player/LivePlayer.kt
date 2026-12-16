@@ -414,9 +414,9 @@ class LivePlayer(context: Context) {
     companion object {
         /**
          * Logcat tag of why a channel does not play: format, decoders, failures with the HTTP status
-         * (`adb logcat -s LiveTvDiag`). Never an address: it holds the username and password.
+         * (`adb logcat -s PPlayerDiag`). Never an address: it holds the username and password.
          */
-        private const val LOG_TAG = "LiveTvDiag"
+        private const val LOG_TAG = "PPlayerDiag"
         private const val TIMEOUT_MS = 30_000
 
         /** Hardware decoding off: the device's software decoders only (and FFmpeg). */

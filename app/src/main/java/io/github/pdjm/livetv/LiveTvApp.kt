@@ -31,7 +31,7 @@ class LiveTvApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         // Media3 writes some failures with the stream address (an HLS playlist, for one), which
-        // holds the username and password: nothing from it in release builds (LiveTvDiag stays)
+        // holds the username and password: nothing from it in release builds (PPlayerDiag stays)
         if (!BuildConfig.DEBUG) Media3Log.setLogLevel(Media3Log.LOG_LEVEL_OFF)
         container = AppContainer(this)
     }
