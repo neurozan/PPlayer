@@ -80,6 +80,7 @@
     <string name="player_previous_channel">Previous channel</string>
     <string name="settings_playback_title">Playback</string>
     <string name="settings_guide_source">Guide source</string>
+    <string name="settings_guide_source_desc">The guide also gives the channel logos, when it has them.</string>
     <string name="settings_guide_source_provider">Provider\'s</string>
     <string name="settings_guide_source_custom">Own address</string>
     <string name="settings_guide_shift">Programme time correction</string>

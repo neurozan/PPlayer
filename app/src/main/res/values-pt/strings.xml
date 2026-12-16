@@ -80,6 +80,7 @@
     <string name="player_previous_channel">Canal anterior</string>
     <string name="settings_playback_title">Reprodução</string>
     <string name="settings_guide_source">Origem do guia</string>
+    <string name="settings_guide_source_desc">O guia também fornece os logos dos canais, quando os tem.</string>
     <string name="settings_guide_source_provider">Do fornecedor</string>
     <string name="settings_guide_source_custom">Endereço próprio</string>
     <string name="settings_guide_shift">Correção do horário dos programas</string>

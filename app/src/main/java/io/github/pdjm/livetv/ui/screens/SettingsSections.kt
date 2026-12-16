@@ -239,7 +239,7 @@ internal fun GuideSection(settings: SettingsViewModel) {
     SettingsCard(stringResource(R.string.settings_guide), icon = null) {
         val sources = Settings.GuideSource.entries
         ChoiceOption(
-            stringResource(R.string.settings_guide_source), null,
+            stringResource(R.string.settings_guide_source), stringResource(R.string.settings_guide_source_desc),
             listOf(
                 stringResource(R.string.settings_guide_off),
                 stringResource(R.string.settings_guide_source_provider),
