@@ -1,5 +1,6 @@
 package io.github.pdjm.pplayer.data
 
+import io.github.pdjm.pplayer.data.db.ChannelMatchInfo
 import io.github.pdjm.pplayer.data.epg.GuideMatcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -8,11 +9,11 @@ import org.junit.Test
 
 class GuideMatcherTest {
     private val channels = listOf(
-        GuideMatcher.Channel(1, "PT: RTP 1 HD", "RTP1.pt"),
-        GuideMatcher.Channel(2, "SIC Notícias", null),
-        GuideMatcher.Channel(3, "TVI", "missing.id"),
-        GuideMatcher.Channel(4, "Canal Ambíguo", null),
-        GuideMatcher.Channel(5, "Unrelated", null),
+        ChannelMatchInfo(1, "PT: RTP 1 HD", "RTP1.pt"),
+        ChannelMatchInfo(2, "SIC Notícias", null),
+        ChannelMatchInfo(3, "TVI", "missing.id"),
+        ChannelMatchInfo(4, "Canal Ambíguo", null),
+        ChannelMatchInfo(5, "Unrelated", null),
     )
 
     @Test
@@ -34,7 +35,7 @@ class GuideMatcherTest {
 
     @Test
     fun `exact id wins over a name match`() {
-        val m = GuideMatcher(listOf(GuideMatcher.Channel(1, "RTP 1", "rtp1.official")))
+        val m = GuideMatcher(listOf(ChannelMatchInfo(1, "RTP 1", "rtp1.official")))
         m.offer("rtp1.other", listOf("RTP 1"))
         m.offer("rtp1.official", listOf("RTP 1 (official)"))
         assertEquals(mapOf(1L to "rtp1.official"), m.result())

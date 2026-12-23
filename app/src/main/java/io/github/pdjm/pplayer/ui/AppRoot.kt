@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.roundToIntRect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.pdjm.pplayer.R
@@ -69,7 +70,7 @@ fun AppRoot(appViewModel: AppViewModel, playback: PlaybackController, onExit: ()
     val fullScreen = activeScreen == Screen.Player
     val windowSize = LocalWindowInfo.current.containerSize
     val video by remember(fullScreen, windowSize) {
-        derivedStateOf { if (fullScreen) centred16by9(windowSize) else slot.bounds?.toAndroidRect() }
+        derivedStateOf { if (fullScreen) centred16by9(windowSize) else slot.bounds?.roundToIntRect()?.toAndroidRect() }
     }
     // Leaving the app while a channel plays (opened, not still opening): it goes on in a small window.
     // Not on TVs: there the window is only moved or closed through system menus, so Home stops the channel.

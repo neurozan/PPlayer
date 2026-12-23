@@ -196,12 +196,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val current = repository.account.value
         val editing = (_screen.value as? Screen.Setup)?.mode == SetupMode.EDIT
         val keepPassword = editing && password.isEmpty() && current != null
-        val account = AccountInput.parse(server, username, if (keepPassword) current!!.password else password).getOrElse {
+        val account = AccountInput.parse(server, username, if (keepPassword) current.password else password).getOrElse {
             _setup.value = SetupState(inputError = (it as? AccountInput.InputError)?.problem)
             return
         }
         // Another server or username needs its own password
-        if (keepPassword && !account.sameProvider(current!!)) {
+        if (keepPassword && !account.sameProvider(current)) {
             _setup.value = SetupState(inputError = AccountInput.Problem.PASSWORD)
             return
         }

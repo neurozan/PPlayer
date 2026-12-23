@@ -22,7 +22,7 @@ class PlaybackController(
     val player: LivePlayer,
     private val channels: ChannelRepository,
     private val settings: Settings,
-    foreground: StateFlow<Boolean>,
+    private val foreground: StateFlow<Boolean>,
     private val scope: CoroutineScope,
 ) {
     data class UiState(
@@ -166,6 +166,8 @@ class PlaybackController(
     private fun start(channel: ChannelEntity) {
         cancelJobs()
         _ui.value = UiState(channel = channel)
+        // Out of sight (the app left while the last channel was being read): onForeground opens it
+        if (!foreground.value) return
         // No account: nothing to open (only between an erase and the setup)
         val url = channels.streamUrl(channel) ?: return player.stop()
         player.play(url, preferredLanguages(), hardwareDecoding = settings.values.value.hardwareDecoding)

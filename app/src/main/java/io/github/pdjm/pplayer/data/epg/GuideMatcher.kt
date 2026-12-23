@@ -1,6 +1,7 @@
 package io.github.pdjm.pplayer.data.epg
 
 import io.github.pdjm.pplayer.data.Names
+import io.github.pdjm.pplayer.data.db.ChannelMatchInfo
 
 /**
  * Pairs the provider's channels with the channels of an XMLTV guide.
@@ -9,9 +10,7 @@ import io.github.pdjm.pplayer.data.Names
  * 2. Otherwise the same name once normalized ([Names.matchKey]): `PT: RTP 1 HD` and `RTP1`.
  *    A name shared by several guide channels is ambiguous and paired with none of them.
  */
-class GuideMatcher(channels: Collection<Channel>) {
-    data class Channel(val id: Long, val name: String, val epgId: String?)
-
+class GuideMatcher(channels: Collection<ChannelMatchInfo>) {
     private val byEpgId = HashMap<String, MutableList<Long>>()
     private val byName = HashMap<String, MutableList<Long>>()
 

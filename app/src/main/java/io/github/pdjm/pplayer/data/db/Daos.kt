@@ -48,6 +48,7 @@ interface ChannelDao {
     suspend fun deleteAll()
 }
 
+/** What pairs a channel with the guide (GuideMatcher). */
 data class ChannelMatchInfo(val id: Long, val name: String, val epgId: String?)
 
 data class ChannelPairing(val id: Long, val guideId: String, val guideLogo: String?)

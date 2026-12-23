@@ -77,7 +77,7 @@ class GuideRepository(
     }
 
     private suspend fun store(url: String, now: Long) {
-        val matcher = GuideMatcher(db.channels().matchInfo().map { GuideMatcher.Channel(it.id, it.name, it.epgId) })
+        val matcher = GuideMatcher(db.channels().matchInfo())
         // Widened by the largest correction, so that any correction finds its programmes
         val maxShift = Settings.MAX_SHIFT_MINUTES * 60L
         val windowStart = now - KEEP_PAST_SECONDS - maxShift
