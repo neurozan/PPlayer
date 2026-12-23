@@ -299,22 +299,23 @@ private fun CategoryRow(
     pinned: Boolean = false,
     onTogglePin: (() -> Unit)? = null,
 ) {
-    NavigationDrawerItem(
-        label = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        selected = active,
-        onClick = onClick,
-        modifier = Modifier.focusRing(RoundedCornerShape(50)),
-        badge = if (onTogglePin == null) null else {
-            {
-                IconButton(onClick = onTogglePin) {
-                    Icon(
-                        AppIcons.Pin,
-                        stringResource(if (pinned) R.string.categories_unpin else R.string.categories_pin),
-                        tint = if (pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
+    // The pin is beside the clickable part, not in it: the remote's arrows do not go inside a focusable element
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        NavigationDrawerItem(
+            label = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            selected = active,
+            onClick = onClick,
+            modifier = Modifier.weight(1f).focusRing(RoundedCornerShape(50)),
+        )
+        if (onTogglePin != null) {
+            IconButton(onClick = onTogglePin) {
+                Icon(
+                    AppIcons.Pin,
+                    stringResource(if (pinned) R.string.categories_unpin else R.string.categories_pin),
+                    tint = if (pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
             }
-        },
-    )
+        }
+    }
 }

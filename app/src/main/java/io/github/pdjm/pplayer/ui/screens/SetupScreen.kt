@@ -88,7 +88,7 @@ fun SetupScreen(app: AppViewModel, mode: SetupMode) {
                     Icon(AppIcons.Live, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(80.dp))
                     Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
                     Text(
-                        stringResource(if (mode == SetupMode.FIRST) R.string.setup_intro else R.string.setup_replace_intro),
+                        stringResource(if (mode == SetupMode.FIRST) R.string.setup_intro else R.string.setup_edit_intro),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,

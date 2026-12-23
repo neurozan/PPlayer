@@ -36,6 +36,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.nativeKeyEvent
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalInputModeManager
@@ -100,13 +101,15 @@ fun PlayerScreen(app: AppViewModel, playback: PlaybackController, home: HomeView
         if (event.type != KeyEventType.KeyDown) return false
         // Moving between the buttons keeps them shown
         if (overlay == PlayerOverlay.CONTROLS) lastInteraction++
+        // A key held down repeats: one press is one channel (each opens a stream) or one pause
+        val held = event.nativeKeyEvent.repeatCount > 0
         when (event.key) {
-            Key.ChannelUp -> zap(1)
-            Key.ChannelDown -> zap(-1)
+            Key.ChannelUp -> if (!held) zap(1)
+            Key.ChannelDown -> if (!held) zap(-1)
             // Up and down on the picture; in the controls they move between the buttons
-            Key.DirectionUp -> if (screenFocused) zap(1) else return false
-            Key.DirectionDown -> if (screenFocused) zap(-1) else return false
-            Key.MediaPlayPause -> { playback.togglePause(); showControls() }
+            Key.DirectionUp -> if (!screenFocused) return false else if (!held) zap(1)
+            Key.DirectionDown -> if (!screenFocused) return false else if (!held) zap(-1)
+            Key.MediaPlayPause -> if (!held) { playback.togglePause(); showControls() }
             Key.MediaPlay -> { if (state.paused) playback.togglePause(); showControls() }
             Key.MediaPause -> { if (!state.paused) playback.togglePause(); showControls() }
             else -> return false

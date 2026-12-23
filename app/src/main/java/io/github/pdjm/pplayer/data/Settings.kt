@@ -128,7 +128,6 @@ class Settings(context: Context) {
 
         private const val ACCOUNT = "account"
         private const val FILL_SCREEN = "fill_screen"
-        // Stored under its first name
         private const val GUIDE_SOURCE = "guide_source"
         private const val GUIDE_URL = "guide_url"
         private const val STREAM_FORMAT = "stream_format"

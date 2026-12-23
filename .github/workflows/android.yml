@@ -31,7 +31,7 @@ jobs:
       - name: Unit tests and debug APKs
         run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
 
-      # Room writes each database version's schema to app/schemas; migrations need the old ones
+      # Room writes the database schema to app/schemas: a change to it must be committed, never unnoticed
       - name: Room schema committed
         run: |
           changes=$(git status --porcelain -- app/schemas)

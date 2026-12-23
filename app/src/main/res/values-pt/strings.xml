@@ -6,7 +6,7 @@
     <string name="action_search">Pesquisar</string>
     <string name="action_settings">Definições</string>
     <string name="setup_intro">Adicione a sua fonte IPTV. Os dados ficam neste aparelho.</string>
-    <string name="setup_replace_intro">Nova fonte. Se carregar, os favoritos e as categorias afixadas da fonte atual são apagados. As definições do leitor mantêm-se.</string>
+    <string name="setup_edit_intro">Alterar o servidor ou o utilizador apaga os favoritos e as categorias afixadas. As definições de reprodução mantêm-se.</string>
     <string name="setup_server">Servidor (host)</string>
     <string name="setup_server_hint">http://servidor:porta</string>
     <string name="setup_username">Utilizador</string>

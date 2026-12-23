@@ -26,7 +26,8 @@ programme. It ships without channels or subscriptions.
   (round at the ends), and show its name, Play/Pause pauses. Home stops the channel: no small
   window on TVs. A ring marks the channel row and category the
   remote is on, and every other button has a stronger focus shade; touch screens show neither.
-  A favourite is the star at the end of the row (Right, then OK).
+  The star of a channel and the pin of a category are at the end
+  of their rows (Right, then OK).
 - **Player:** Media3 ExoPlayer 1.9 (MPEG-TS and HLS): the device's video decoders (software ones
   when hardware decoding is off), FFmpeg for the audio the device cannot decode, audio and
   subtitle tracks, Fit or Fill (kept between launches), stream information. One player and one video

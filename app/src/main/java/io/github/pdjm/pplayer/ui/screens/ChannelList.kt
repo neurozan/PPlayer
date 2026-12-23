@@ -106,50 +106,51 @@ private fun ChannelRow(channel: ChannelEntity, favorite: Boolean, playing: Boole
     hasGuide: Boolean, nowNext: NowNext?,
     onPlay: () -> Unit, onToggleFavorite: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    ListItem(
-        headlineContent = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                channel.number?.let { Text(it.toString(), color = colors.onSurfaceVariant, maxLines = 1) }
-                Text(channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        },
-        supportingContent = if (!hasGuide) null else {
-            {
-                // Same lines whether the programmes are known yet or not (empty until then)
-                val now = nowNext?.now
-                val next = nowNext?.next
-                val none = nowNext != null && now == null && next == null
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        if (none) stringResource(R.string.guide_none) else now?.title.orEmpty(),
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                    if (now != null) ProgrammeBar(now, nowNext.at) else Spacer(Modifier.height(4.dp))
-                    Text(
-                        next?.let { stringResource(R.string.channel_up_next, it.title) }.orEmpty(),
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+    // The star is beside the clickable part, not in it: the remote's arrows do not go inside a focusable element
+    Row(Modifier.background(if (playing) colors.secondaryContainer else Color.Transparent), verticalAlignment = Alignment.CenterVertically) {
+        ListItem(
+            headlineContent = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    channel.number?.let { Text(it.toString(), color = colors.onSurfaceVariant, maxLines = 1) }
+                    Text(channel.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-            }
-        },
-        leadingContent = {
-            ChannelLogo(channel.shownLogo, Modifier.size(48.dp).clip(MaterialTheme.shapes.small).background(colors.surfaceContainerHigh))
-        },
-        trailingContent = {
-            IconButton(onClick = onToggleFavorite) {
-                Icon(
-                    if (favorite) AppIcons.Star else AppIcons.StarOutline,
-                    stringResource(if (favorite) R.string.favorite_remove else R.string.favorite_add),
-                    tint = if (favorite) colors.primary else colors.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-        },
-        colors = ListItemDefaults.colors(containerColor = if (playing) colors.secondaryContainer else Color.Transparent),
-        modifier = Modifier.focusRing().clickable(onClick = onPlay),
-    )
+            },
+            supportingContent = if (!hasGuide) null else {
+                {
+                    // Same lines whether the programmes are known yet or not (empty until then)
+                    val now = nowNext?.now
+                    val next = nowNext?.next
+                    val none = nowNext != null && now == null && next == null
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            if (none) stringResource(R.string.guide_none) else now?.title.orEmpty(),
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                        if (now != null) ProgrammeBar(now, nowNext.at) else Spacer(Modifier.height(4.dp))
+                        Text(
+                            next?.let { stringResource(R.string.channel_up_next, it.title) }.orEmpty(),
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            },
+            leadingContent = {
+                ChannelLogo(channel.shownLogo, Modifier.size(48.dp).clip(MaterialTheme.shapes.small).background(colors.surfaceContainerHigh))
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            modifier = Modifier.weight(1f).focusRing().clickable(onClick = onPlay),
+        )
+        IconButton(onClick = onToggleFavorite, modifier = Modifier.padding(end = 8.dp)) {
+            Icon(
+                if (favorite) AppIcons.Star else AppIcons.StarOutline,
+                stringResource(if (favorite) R.string.favorite_remove else R.string.favorite_add),
+                tint = if (favorite) colors.primary else colors.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    }
 }
 
 /** Search results: the same rows and favourite actions as the channel list. */

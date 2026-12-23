@@ -172,13 +172,15 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     /** A new source opens on its first category (or the favourites); a category gone is replaced. */
     private suspend fun fixSelection(list: List<CategoryItem>) {
+        // Everything erased: nothing to choose, and nothing to remember for the next source
+        if (list.isEmpty()) return
         val key = _selected.value
-        if (app.settings.lastCategoryKey == null && list.isNotEmpty()) {
+        if (app.settings.lastCategoryKey == null) {
             // Nothing chosen on this source yet: the favourites, or the first category without them
             val noFavorites = db.channels().favorites().first().isEmpty()
             select(if (noFavorites) CategoryKey.Provider(list.first().id) else CategoryKey.Favorites)
         } else if (key is CategoryKey.Provider && list.none { it.id == key.id }) {
-            select(list.firstOrNull()?.let { CategoryKey.Provider(it.id) } ?: CategoryKey.Favorites)
+            select(CategoryKey.Provider(list.first().id))
         }
     }
 
